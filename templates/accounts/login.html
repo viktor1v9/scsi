@@ -1,0 +1,29 @@
+{% extends 'accounts/auth_base.html' %}
+
+{% block title %}Login | SCSI{% endblock %}
+
+{% block content %}
+<h4 class="fw-bolder text-dark mb-2">Entrar</h4>
+<p class="text-muted mb-4">Acesse com email e senha.</p>
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        {{ form.password }}
+        {{ form.password.errors }}
+    </div>
+    <button class="btn btn-primary w-100" type="submit">Entrar</button>
+</form>
+<div class="d-flex justify-content-between mt-4 fs-12">
+    <a href="{% url 'password_reset' %}">Esqueci minha senha</a>
+    <a href="{% url 'register' %}">Criar conta free</a>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="SCSI - Sistema de Gestao para Corretora de Seguros Inteligente">
+    <title>SCSI | Gestao inteligente para corretoras</title>
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/vendors.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme.min.css' %}">
+    <style>
+        body { background: #f5f7fb; }
+        .landing-shell { min-height: 100vh; }
+        .hero-card { border: 0; box-shadow: 0 24px 80px rgba(15, 23, 42, .08); }
+        .hero-gradient { background: linear-gradient(135deg, #0d6efd 0%, #0f172a 100%); }
+        .plan-disabled { opacity: .72; }
+    </style>
+</head>
+<body>
+    <div class="landing-shell">
+        <nav class="navbar navbar-expand-lg bg-white border-bottom px-4 py-3">
+            <a class="navbar-brand fw-bold text-dark" href="{% url 'landing' %}">SCSI</a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <a class="btn btn-light-brand" href="{% url 'login' %}">Login</a>
+                <a class="btn btn-primary" href="{% url 'register' %}">Criar conta free</a>
+            </div>
+        </nav>
+
+        <main class="container py-5">
+            <section class="row align-items-center g-4 py-4">
+                <div class="col-lg-6">
+                    <span class="badge bg-soft-primary text-primary mb-3">Plano free habilitado para primeiras corretoras</span>
+                    <h1 class="display-5 fw-bolder text-dark mb-3">Centralize sua corretora em uma plataforma multi tenant segura.</h1>
+                    <p class="fs-16 text-muted mb-4">O SCSI organiza clientes, propostas, apolices, sinistros, comissoes e relatorios em um unico sistema web preparado para automacoes com IA.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-primary btn-lg" href="{% url 'register' %}"><i class="feather-plus me-2"></i>Comecar no free</a>
+                        <a class="btn btn-light-brand btn-lg" href="{% url 'login' %}"><i class="feather-log-in me-2"></i>Entrar</a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card hero-card overflow-hidden">
+                        <div class="card-body p-0">
+                            <div class="hero-gradient text-white p-4 p-lg-5">
+                                <div class="d-flex align-items-center justify-content-between mb-4">
+                                    <div>
+                                        <p class="fs-11 text-uppercase text-white-50 mb-1">Visao operacional</p>
+                                        <h5 class="text-white mb-0">Dashboard da corretora</h5>
+                                    </div>
+                                    <span class="avatar-text avatar-md bg-white text-primary"><i class="feather-airplay"></i></span>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-6"><div class="p-3 rounded-3 bg-white bg-opacity-10"><div class="fs-3 fw-bold">42</div><div class="fs-12 text-white-50">Propostas ativas</div></div></div>
+                                    <div class="col-6"><div class="p-3 rounded-3 bg-white bg-opacity-10"><div class="fs-3 fw-bold">18</div><div class="fs-12 text-white-50">Renovacoes</div></div></div>
+                                    <div class="col-12"><div class="p-3 rounded-3 bg-white bg-opacity-10"><div class="d-flex justify-content-between mb-2"><span>Funil comercial</span><span>68%</span></div><div class="progress ht-3"><div class="progress-bar bg-white w-75"></div></div></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="py-4">
+                <div class="row g-4">
+                    <div class="col-md-4"><div class="card stretch stretch-full"><div class="card-body"><span class="avatar-text avatar-md bg-primary text-white mb-3"><i class="feather-shield"></i></span><h5 class="text-dark">Isolamento por tenant</h5><p class="fs-13 text-muted mb-0">Cada corretora opera com dados segregados por corretora, membership e permissoes.</p></div></div></div>
+                    <div class="col-md-4"><div class="card stretch stretch-full"><div class="card-body"><span class="avatar-text avatar-md bg-success text-white mb-3"><i class="feather-briefcase"></i></span><h5 class="text-dark">Operacao completa</h5><p class="fs-13 text-muted mb-0">Base pronta para clientes, seguradoras, propostas, apolices, sinistros e comissoes.</p></div></div></div>
+                    <div class="col-md-4"><div class="card stretch stretch-full"><div class="card-body"><span class="avatar-text avatar-md bg-warning text-white mb-3"><i class="feather-zap"></i></span><h5 class="text-dark">IA no roadmap</h5><p class="fs-13 text-muted mb-0">Arquitetura preparada para resumos e assistentes respeitando o tenant atual.</p></div></div></div>
+                </div>
+            </section>
+
+            <section class="py-5" id="planos">
+                <div class="text-center mb-4">
+                    <p class="fs-11 fw-bold text-uppercase text-primary mb-2">Planos</p>
+                    <h2 class="fw-bolder text-dark">Comece pelo free. Planos pagos em breve.</h2>
+                </div>
+                <div class="row g-4">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card stretch stretch-full border-primary">
+                            <div class="card-body">
+                                <span class="badge bg-soft-success text-success mb-3">Habilitado</span>
+                                <h4 class="text-dark">Free</h4>
+                                <p class="fs-13 text-muted">Entrada inicial para corretoras validarem a operacao.</p>
+                                <div class="fs-2 fw-bold text-dark mb-3">R$ 0</div>
+                                <a class="btn btn-primary w-100" href="{% url 'register' %}">Selecionar free</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card stretch stretch-full plan-disabled">
+                            <div class="card-body">
+                                <span class="badge bg-soft-warning text-warning mb-3">Em breve</span>
+                                <h4 class="text-dark">Pro</h4>
+                                <p class="fs-13 text-muted">Mais automacoes, relatorios e limites operacionais.</p>
+                                <button class="btn btn-light-brand w-100" type="button" disabled>em breve</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card stretch stretch-full plan-disabled">
+                            <div class="card-body">
+                                <span class="badge bg-soft-warning text-warning mb-3">Em breve</span>
+                                <h4 class="text-dark">Business</h4>
+                                <p class="fs-13 text-muted">Gestao avancada para corretoras em crescimento.</p>
+                                <button class="btn btn-light-brand w-100" type="button" disabled>em breve</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card stretch stretch-full plan-disabled">
+                            <div class="card-body">
+                                <span class="badge bg-soft-warning text-warning mb-3">Em breve</span>
+                                <h4 class="text-dark">Enterprise</h4>
+                                <p class="fs-13 text-muted">Configuracoes corporativas e suporte dedicado.</p>
+                                <button class="btn btn-light-brand w-100" type="button" disabled>em breve</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="{% static 'js/vendors.min.js' %}"></script>
+    <script src="{% static 'js/common-init.min.js' %}"></script>
+</body>
+</html>

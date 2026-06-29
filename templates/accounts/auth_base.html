@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SCSI{% endblock %}</title>
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/vendors.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme.min.css' %}">
+    <style>
+        body { background: #f5f7fb; }
+        .auth-wrapper { min-height: 100vh; }
+        .auth-card { max-width: 520px; width: 100%; }
+    </style>
+</head>
+<body>
+    <main class="auth-wrapper d-flex align-items-center justify-content-center p-3">
+        <div class="auth-card">
+            <div class="text-center mb-4">
+                <a class="fs-3 fw-bolder text-dark" href="{% url 'landing' %}">SCSI</a>
+                <p class="text-muted mb-0">Sistema de Gestao para Corretora de Seguros Inteligente</p>
+            </div>
+            <div class="card stretch stretch-full">
+                <div class="card-body p-4 p-lg-5">
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="{% static 'js/vendors.min.js' %}"></script>
+    <script src="{% static 'js/common-init.min.js' %}"></script>
+</body>
+</html>

@@ -2606,27 +2606,27 @@ Objetivo: criar fundação técnica do projeto.
 
 Objetivo: implementar usuário, corretora e isolamento base.
 
-- [ ] Criar custom model `User` com login por email.
-- [ ] Criar model `Brokerage`.
-- [ ] Criar model `BrokerageMembership`.
-- [ ] Criar papéis `owner`, `admin`, `manager`, `agent`, `producer`, `operator` e `viewer`.
-- [ ] Implementar `CurrentTenantMiddleware`.
-- [ ] Criar `TenantOwnedModel` no app `base`.
-- [ ] Criar `TenantManager` e `TenantQuerySet`.
-- [ ] Bloquear rotas privadas sem autenticação.
+- [X] Criar custom model `User` com login por email.
+- [X] Criar model `Brokerage`.
+- [X] Criar model `BrokerageMembership`.
+- [X] Criar papéis `owner`, `admin`, `manager`, `agent`, `producer`, `operator` e `viewer`.
+- [X] Implementar `CurrentTenantMiddleware`.
+- [X] Criar `TenantOwnedModel` no app `base`.
+- [X] Criar `TenantManager` e `TenantQuerySet`.
+- [X] Bloquear rotas privadas sem autenticação.
 
 ### Sprint 3 — Landing, Cadastro e Login
 
 Objetivo: permitir entrada inicial no produto.
 
-- [ ] Criar landing page em `/`.
-- [ ] Criar seção de planos fictícios.
-- [ ] Habilitar apenas plano free.
-- [ ] Desabilitar botões dos planos pagos com texto `em breve`.
-- [ ] Criar tela de cadastro de conta.
-- [ ] Criar fluxo que cadastra usuário owner e corretora.
-- [ ] Criar login por email.
-- [ ] Configurar recuperação de senha nativa do Django.
+- [X] Criar landing page em `/`.
+- [X] Criar seção de planos fictícios.
+- [X] Habilitar apenas plano free.
+- [X] Desabilitar botões dos planos pagos com texto `em breve`.
+- [X] Criar tela de cadastro de conta.
+- [X] Criar fluxo que cadastra usuário owner e corretora.
+- [X] Criar login por email.
+- [X] Configurar recuperação de senha nativa do Django.
 
 ### Sprint 4 — Cadastros Base
 

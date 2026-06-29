@@ -27,7 +27,7 @@
                 <ul class="nxl-navbar">
                     <li class="nxl-item nxl-caption"><label>Principal</label></li>
                     <li class="nxl-item">
-                        <a class="nxl-link" href="/">
+                        <a class="nxl-link" href="{% url 'dashboard' %}">
                             <span class="nxl-micon"><i class="feather-airplay"></i></span>
                             <span class="nxl-mtext">Dashboard</span>
                         </a>
@@ -71,7 +71,11 @@
                 <div class="d-flex align-items-center">
                     <a class="nxl-head-link me-0" href="javascript:void(0);"><i class="feather-search"></i></a>
                     <a class="nxl-head-link me-0" href="javascript:void(0);"><i class="feather-bell"></i></a>
-                    <a class="nxl-head-link me-0" href="javascript:void(0);"><span class="avatar-text avatar-md">SC</span></a>
+                    <form method="post" action="{% url 'logout' %}" class="ms-2">
+                        {% csrf_token %}
+                        <button class="btn btn-light-brand btn-sm" type="submit">Sair</button>
+                    </form>
+                    <a class="nxl-head-link me-0" href="javascript:void(0);"><span class="avatar-text avatar-md">{{ request.user.first_name|default:request.user.email|slice:":2"|upper }}</span></a>
                 </div>
             </div>
         </div>
@@ -82,7 +86,7 @@
             <div class="page-header-left d-flex align-items-center">
                 <div class="page-header-title"><h5 class="m-b-10">{% block page_title %}SCSI{% endblock %}</h5></div>
                 <ul class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
                     {% block breadcrumbs %}{% endblock %}
                 </ul>
             </div>

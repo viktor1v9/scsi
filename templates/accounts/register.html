@@ -1,0 +1,26 @@
+{% extends 'accounts/auth_base.html' %}
+
+{% block title %}Criar conta | SCSI{% endblock %}
+
+{% block content %}
+<h4 class="fw-bolder text-dark mb-2">Criar conta free</h4>
+<p class="text-muted mb-4">Cadastre o responsavel e a corretora para iniciar no plano free.</p>
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>{{ form.full_name }}{{ form.full_name.errors }}</div>
+        <div class="col-md-6"><label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>{{ form.email }}{{ form.email.errors }}</div>
+        <div class="col-md-6"><label class="form-label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>{{ form.password1 }}{{ form.password1.errors }}</div>
+        <div class="col-md-6"><label class="form-label" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>{{ form.password2 }}{{ form.password2.errors }}</div>
+        <div class="col-md-6"><label class="form-label" for="{{ form.brokerage_name.id_for_label }}">{{ form.brokerage_name.label }}</label>{{ form.brokerage_name }}{{ form.brokerage_name.errors }}</div>
+        <div class="col-md-6"><label class="form-label" for="{{ form.cnpj.id_for_label }}">{{ form.cnpj.label }}</label>{{ form.cnpj }}{{ form.cnpj.errors }}</div>
+        <div class="col-md-8"><label class="form-label" for="{{ form.legal_name.id_for_label }}">{{ form.legal_name.label }}</label>{{ form.legal_name }}{{ form.legal_name.errors }}</div>
+        <div class="col-md-4"><label class="form-label" for="{{ form.plan.id_for_label }}">{{ form.plan.label }}</label>{{ form.plan }}{{ form.plan.errors }}</div>
+    </div>
+    <button class="btn btn-primary w-100 mt-4" type="submit">Criar conta e acessar dashboard</button>
+</form>
+<p class="text-center fs-12 text-muted mt-4 mb-0">Ja tem conta? <a href="{% url 'login' %}">Entrar</a></p>
+{% endblock %}
