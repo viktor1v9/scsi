@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Renovacoes | SCSI{% endblock %}
+{% block page_title %}Renovacoes{% endblock %}
+
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'renewal_create' %}"><i class="feather-plus me-2"></i>Nova renovacao</a>{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">Renovacoes</h5></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Apolice</th><th>Status</th><th>Vencimento</th><th>Nova proposta</th><th>Notas</th><th class="text-end">Acoes</th></tr></thead><tbody>{% for renewal in renewals %}<tr><td><a href="{% url 'policy_detail' renewal.policy.pk %}">{{ renewal.policy.policy_number }}</a></td><td><span class="badge bg-soft-warning text-warning">{{ renewal.get_status_display }}</span></td><td>{{ renewal.due_date }}</td><td>{% if renewal.new_proposal %}<a href="{% url 'proposal_detail' renewal.new_proposal.pk %}">#{{ renewal.new_proposal.pk }}</a>{% else %}-{% endif %}</td><td>{{ renewal.notes|default:'-'|truncatechars:80 }}</td><td class="text-end"><a class="btn btn-sm btn-light-brand" href="{% url 'renewal_update' renewal.pk %}">Editar</a></td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">Nenhuma renovacao cadastrada.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

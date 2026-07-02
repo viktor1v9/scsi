@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Etapas | SCSI{% endblock %}
+{% block page_title %}Etapas do pipeline{% endblock %}
+
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'pipeline_list' %}">Pipelines</a><a class="btn btn-primary" href="{% url 'pipeline_stage_create' %}"><i class="feather-plus me-2"></i>Nova etapa</a>{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">Etapas</h5></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Pipeline</th><th>Etapa</th><th>Cor</th><th>Posicao</th><th class="text-end">Acoes</th></tr></thead><tbody>{% for stage in stages %}<tr><td>{{ stage.pipeline.name }}</td><td>{{ stage.name }}</td><td><span class="avatar-text avatar-xs me-2" style="background-color: {{ stage.color }};"></span>{{ stage.color }}</td><td>{{ stage.position }}</td><td class="text-end"><a class="btn btn-sm btn-light-brand" href="{% url 'pipeline_stage_update' stage.pk %}">Editar</a> <a class="btn btn-sm btn-light-brand" href="{% url 'pipeline_stage_delete' stage.pk %}">Excluir</a></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">Nenhuma etapa cadastrada.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

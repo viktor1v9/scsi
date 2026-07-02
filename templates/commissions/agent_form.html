@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+
+{% block title %}Agente | SCSI{% endblock %}
+{% block page_title %}Agente{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">Dados do agente</h5></div><div class="card-body"><form method="post" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}<div class="row g-3"><div class="col-md-5"><label class="form-label" for="{{ form.name.id_for_label }}">Nome</label>{{ form.name }}{{ form.name.errors }}</div><div class="col-md-3"><label class="form-label" for="{{ form.type.id_for_label }}">Tipo</label>{{ form.type }}{{ form.type.errors }}</div><div class="col-md-2"><label class="form-label" for="{{ form.document.id_for_label }}">Documento</label>{{ form.document }}{{ form.document.errors }}</div><div class="col-md-2"><label class="form-label" for="{{ form.default_commission_rate.id_for_label }}">Comissao %</label>{{ form.default_commission_rate }}{{ form.default_commission_rate.errors }}</div></div><div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit">Salvar</button><a class="btn btn-light-brand" href="{% url 'agent_list' %}">Cancelar</a></div></form></div></div>
+{% endblock %}

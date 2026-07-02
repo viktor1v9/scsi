@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Agentes | SCSI{% endblock %}
+{% block page_title %}Agentes{% endblock %}
+
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'producer_list' %}">Produtores</a><a class="btn btn-primary" href="{% url 'agent_create' %}"><i class="feather-plus me-2"></i>Novo agente</a>{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">Agentes</h5></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Nome</th><th>Tipo</th><th>Documento</th><th>Comissao padrao</th><th class="text-end">Acoes</th></tr></thead><tbody>{% for agent in agents %}<tr><td><a href="{% url 'agent_detail' agent.pk %}">{{ agent.name }}</a></td><td>{{ agent.get_type_display }}</td><td>{{ agent.document }}</td><td>{{ agent.default_commission_rate }}%</td><td class="text-end"><a class="btn btn-sm btn-light-brand" href="{% url 'agent_update' agent.pk %}">Editar</a> <a class="btn btn-sm btn-light-brand" href="{% url 'agent_delete' agent.pk %}">Excluir</a></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">Nenhum agente cadastrado.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

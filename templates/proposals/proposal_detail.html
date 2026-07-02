@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Proposta #{{ object.pk }} | SCSI{% endblock %}
+{% block page_title %}Proposta #{{ object.pk }}{% endblock %}
+
+{% block page_actions %}
+{% if can_generate_policy %}
+<form method="post" action="{% url 'policy_generate_from_proposal' object.pk %}">
+    {% csrf_token %}
+    <button class="btn btn-primary" type="submit">Gerar apolice</button>
+</form>
+{% endif %}
+<a class="btn btn-light-brand" href="{% url 'proposal_update' object.pk %}">Editar</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card stretch stretch-full">
+            <div class="card-header"><h5 class="card-title">Dados principais</h5></div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-4"><div class="fw-semibold text-dark">Cliente</div><span class="text-muted">{{ object.client.name }}</span></div>
+                    <div class="col-md-4"><div class="fw-semibold text-dark">Seguradora</div><span class="text-muted">{{ object.insurer.name }}</span></div>
+                    <div class="col-md-4"><div class="fw-semibold text-dark">Ramo</div><span class="text-muted">{{ object.insurance_line.name }}</span></div>
+                    <div class="col-md-4"><div class="fw-semibold text-dark">Status</div><span class="badge bg-soft-primary text-primary">{{ object.get_status_display }}</span></div>
+                    <div class="col-md-4"><div class="fw-semibold text-dark">Premio</div><span class="text-muted">R$ {{ object.premium_amount }}</span></div>
+                    <div class="col-md-4"><div class="fw-semibold text-dark">Comissao</div><span class="text-muted">R$ {{ object.commission_amount }}</span></div>
+                    <div class="col-md-4"><div class="fw-semibold text-dark">Inicio proposto</div><span class="text-muted">{{ object.proposed_start_date|default:'-' }}</span></div>
+                    <div class="col-md-4"><div class="fw-semibold text-dark">Fim proposto</div><span class="text-muted">{{ object.proposed_end_date|default:'-' }}</span></div>
+                </div>
+                {% if object.observations %}<hr><div class="fw-semibold text-dark mb-2">Observacoes</div><p class="text-muted mb-0">{{ object.observations }}</p>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card stretch stretch-full">
+            <div class="card-header"><h5 class="card-title">Resumo IA</h5></div>
+            <div class="card-body"><p class="text-muted mb-0">{{ object.ai_summary|default:'Resumo ainda nao gerado.' }}</p></div>
+        </div>
+    </div>
+</div>
+
+<div class="card stretch stretch-full mt-4">
+    <div class="card-header"><h5 class="card-title">Itens cobertos</h5></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Tipo</th><th>Descricao</th></tr></thead>
+                <tbody>
+                    {% for item in object.covered_items.all %}
+                        <tr><td>{{ item.get_item_type_display }}</td><td>{{ item.description }}</td></tr>
+                    {% empty %}
+                        <tr><td colspan="2" class="text-center text-muted py-4">Nenhum item coberto cadastrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% include 'attachments/_attachments.html' %}
+{% endblock %}

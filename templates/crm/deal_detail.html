@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ object.title }} | SCSI{% endblock %}
+{% block page_title %}Negociacao{% endblock %}
+
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'deal_update' object.pk %}">Editar</a>{% endblock %}
+
+{% block content %}
+<div class="row g-4"><div class="col-xl-8"><div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">{{ object.title }}</h5></div><div class="card-body"><div class="row g-4"><div class="col-md-4"><div class="fw-semibold text-dark">Cliente</div><span class="text-muted">{{ object.client.name }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Etapa</div><span class="badge" style="background-color: {{ object.stage.color }}; color: #fff;">{{ object.stage.name }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Status</div><span class="badge bg-soft-primary text-primary">{{ object.get_status_display }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Valor</div><span class="text-muted">R$ {{ object.value }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Pipeline</div><span class="text-muted">{{ object.stage.pipeline.name }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Proposta</div>{% if object.proposal %}<a href="{% url 'proposal_detail' object.proposal.pk %}">#{{ object.proposal.pk }}</a>{% else %}<span class="text-muted">-</span>{% endif %}</div><div class="col-md-4"><div class="fw-semibold text-dark">Mudanca de etapa</div><span class="text-muted">{{ object.stage_changed_at }}</span></div></div></div></div></div><div class="col-xl-4"><div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">Resumo IA</h5></div><div class="card-body"><p class="text-muted mb-0">{{ object.ai_summary|default:'Resumo ainda nao gerado.' }}</p></div></div></div></div>
+{% endblock %}

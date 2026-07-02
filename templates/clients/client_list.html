@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Clientes | SCSI{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+
+{% block page_actions %}
+<a class="btn btn-primary" href="{% url 'client_create' %}"><i class="feather-plus me-2"></i>Novo cliente</a>
+{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full">
+    <div class="card-header"><h5 class="card-title">Clientes</h5></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Nome</th><th>Tipo</th><th>Documento</th><th>Email</th><th>Status</th><th class="text-end">Acoes</th></tr></thead>
+                <tbody>
+                    {% for client in clients %}
+                        <tr>
+                            <td><a href="{% url 'client_detail' client.pk %}">{{ client.name }}</a></td>
+                            <td>{{ client.get_type_display }}</td>
+                            <td>{{ client.document }}</td>
+                            <td>{{ client.email|default:'-' }}</td>
+                            <td><span class="badge bg-soft-success text-success">{{ client.get_status_display }}</span></td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-light-brand" href="{% url 'client_update' client.pk %}">Editar</a>
+                                <a class="btn btn-sm btn-light-brand" href="{% url 'client_delete' client.pk %}">Excluir</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">Nenhum cliente cadastrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

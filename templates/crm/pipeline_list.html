@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Pipelines | SCSI{% endblock %}
+{% block page_title %}Pipelines{% endblock %}
+
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'pipeline_stage_list' %}">Etapas</a><a class="btn btn-primary" href="{% url 'pipeline_create' %}"><i class="feather-plus me-2"></i>Novo pipeline</a>{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">Pipelines</h5></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Nome</th><th>Padrao</th><th class="text-end">Acoes</th></tr></thead><tbody>{% for pipeline in pipelines %}<tr><td>{{ pipeline.name }}</td><td>{% if pipeline.is_default %}<span class="badge bg-soft-success text-success">Sim</span>{% else %}<span class="badge bg-gray-200 text-dark">Nao</span>{% endif %}</td><td class="text-end"><a class="btn btn-sm btn-light-brand" href="{% url 'pipeline_update' pipeline.pk %}">Editar</a> <a class="btn btn-sm btn-light-brand" href="{% url 'pipeline_delete' pipeline.pk %}">Excluir</a></td></tr>{% empty %}<tr><td colspan="3" class="text-center text-muted py-4">Nenhum pipeline cadastrado.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Kanban CRM | SCSI{% endblock %}
+{% block page_title %}CRM - Kanban{% endblock %}
+
+{% block page_actions %}
+<a class="btn btn-light-brand" href="{% url 'deal_list' %}">Grid</a>
+<a class="btn btn-primary" href="{% url 'deal_create' %}"><i class="feather-plus me-2"></i>Nova negociacao</a>
+{% endblock %}
+
+{% block content %}
+<input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+<div class="d-flex gap-3 overflow-auto pb-3" id="crm-kanban">
+    {% for column in columns %}
+        <div class="card stretch stretch-full flex-shrink-0" style="width: 310px;">
+            <div class="card-header"><h5 class="card-title"><span class="avatar-text avatar-xs me-2" style="background-color: {{ column.stage.color }};"></span>{{ column.stage.name }}</h5></div>
+            <div class="card-body kanban-stage" data-stage-id="{{ column.stage.pk }}" style="min-height: 260px;">
+                {% for deal in column.deals %}
+                    <div class="p-3 border border-dashed rounded-3 mb-3 bg-white kanban-card" draggable="true" data-deal-id="{{ deal.pk }}">
+                        <div class="fw-semibold text-dark"><a href="{% url 'deal_detail' deal.pk %}">{{ deal.title }}</a></div>
+                        <div class="fs-12 text-muted mb-2">{{ deal.client.name }}</div>
+                        <div class="d-flex align-items-center justify-content-between"><span class="badge bg-soft-primary text-primary">{{ deal.get_status_display }}</span><span class="fw-semibold text-dark">R$ {{ deal.value }}</span></div>
+                    </div>
+                {% empty %}
+                    <div class="text-center text-muted fs-12 py-4">Sem cards nesta etapa.</div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.kanban-card').forEach(function(card) {
+    card.addEventListener('dragstart', function(event) {
+        event.dataTransfer.setData('text/plain', card.dataset.dealId);
+    });
+});
+document.querySelectorAll('.kanban-stage').forEach(function(stage) {
+    stage.addEventListener('dragover', function(event) { event.preventDefault(); });
+    stage.addEventListener('drop', function(event) {
+        event.preventDefault();
+        var dealId = event.dataTransfer.getData('text/plain');
+        var card = document.querySelector('[data-deal-id="' + dealId + '"]');
+        var formData = new FormData();
+        formData.append('stage_id', stage.dataset.stageId);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        fetch('/crm/' + dealId + '/mover/', { method: 'POST', body: formData, credentials: 'same-origin' })
+            .then(function(response) { if (!response.ok) { throw new Error('Erro ao mover card'); } return response.json(); })
+            .then(function() { stage.appendChild(card); })
+            .catch(function() { window.location.reload(); });
+    });
+});
+</script>
+{% endblock %}

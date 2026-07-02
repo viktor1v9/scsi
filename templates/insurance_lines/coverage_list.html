@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Coberturas | SCSI{% endblock %}
+{% block page_title %}Coberturas{% endblock %}
+
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'insurance_line_list' %}">Ramos</a><a class="btn btn-primary" href="{% url 'coverage_create' %}"><i class="feather-plus me-2"></i>Nova cobertura</a>{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">Coberturas</h5></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Nome</th><th>Ramo</th><th>Descricao</th><th class="text-end">Acoes</th></tr></thead><tbody>{% for coverage in coverages %}<tr><td><a href="{% url 'coverage_detail' coverage.pk %}">{{ coverage.name }}</a></td><td>{{ coverage.insurance_line.name }}</td><td>{{ coverage.description|default:'-'|truncatechars:80 }}</td><td class="text-end"><a class="btn btn-sm btn-light-brand" href="{% url 'coverage_update' coverage.pk %}">Editar</a> <a class="btn btn-sm btn-light-brand" href="{% url 'coverage_delete' coverage.pk %}">Excluir</a></td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-4">Nenhuma cobertura cadastrada.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

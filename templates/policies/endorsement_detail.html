@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Endosso | SCSI{% endblock %}
+{% block page_title %}Endosso{% endblock %}
+
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'endorsement_update' object.pk %}">Editar</a>{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">{{ object.get_type_display }}</h5></div><div class="card-body"><div class="row g-4"><div class="col-md-4"><div class="fw-semibold text-dark">Apolice</div><a href="{% url 'policy_detail' object.policy.pk %}">{{ object.policy.policy_number }}</a></div><div class="col-md-4"><div class="fw-semibold text-dark">Status</div><span class="badge bg-soft-primary text-primary">{{ object.get_status_display }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Data efetiva</div><span class="text-muted">{{ object.effective_date|default:'-' }}</span></div></div><hr><p class="text-muted mb-0">{{ object.description }}</p></div></div>
+{% endblock %}

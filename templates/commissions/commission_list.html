@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Comissoes | SCSI{% endblock %}
+{% block page_title %}Comissoes{% endblock %}
+
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'agent_list' %}">Agentes</a><a class="btn btn-light-brand" href="{% url 'producer_list' %}">Produtores</a><a class="btn btn-primary" href="{% url 'commission_create' %}"><i class="feather-plus me-2"></i>Nova comissao</a>{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">Comissoes</h5></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>#</th><th>Status</th><th>Premio</th><th>Taxa</th><th>Bruta</th><th>Retida corretora</th><th class="text-end">Acoes</th></tr></thead><tbody>{% for commission in commissions %}<tr><td><a href="{% url 'commission_detail' commission.pk %}">#{{ commission.pk }}</a></td><td><span class="badge bg-soft-primary text-primary">{{ commission.get_status_display }}</span></td><td>R$ {{ commission.premium_amount }}</td><td>{{ commission.commission_rate }}%</td><td>R$ {{ commission.gross_amount }}</td><td>R$ {{ commission.brokerage_amount }}</td><td class="text-end"><a class="btn btn-sm btn-light-brand" href="{% url 'commission_update' commission.pk %}">Editar</a></td></tr>{% empty %}<tr><td colspan="7" class="text-center text-muted py-4">Nenhuma comissao cadastrada.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

@@ -2632,117 +2632,117 @@ Objetivo: permitir entrada inicial no produto.
 
 Objetivo: implementar entidades fundamentais.
 
-- [ ] Criar model `Client` com vínculo obrigatório ao tenant.
-- [ ] Criar CRUD de clientes com Class Based Views.
-- [ ] Criar model `Insurer` com vínculo obrigatório ao tenant.
-- [ ] Criar CRUD de seguradoras com Class Based Views.
-- [ ] Criar model `InsuranceLine` com vínculo obrigatório ao tenant.
-- [ ] Criar CRUD de ramos de seguro.
-- [ ] Criar model `Coverage` com vínculo obrigatório ao tenant.
-- [ ] Criar CRUD de coberturas.
+- [X] Criar model `Client` com vínculo obrigatório ao tenant.
+- [X] Criar CRUD de clientes com Class Based Views.
+- [X] Criar model `Insurer` com vínculo obrigatório ao tenant.
+- [X] Criar CRUD de seguradoras com Class Based Views.
+- [X] Criar model `InsuranceLine` com vínculo obrigatório ao tenant.
+- [X] Criar CRUD de ramos de seguro.
+- [X] Criar model `Coverage` com vínculo obrigatório ao tenant.
+- [X] Criar CRUD de coberturas.
 
 ### Sprint 5 — Propostas e Itens Cobertos
 
 Objetivo: criar fluxo de propostas.
 
-- [ ] Criar model `Proposal` com vínculo obrigatório ao tenant.
-- [ ] Criar model `ProposalCoveredItem` com vínculo obrigatório ao tenant.
-- [ ] Criar listagem de propostas com filtros.
-- [ ] Criar formulário de proposta.
-- [ ] Criar detalhe de proposta.
-- [ ] Permitir múltiplos itens cobertos na proposta.
-- [ ] Validar que cliente, seguradora e ramo pertencem ao tenant atual.
+- [X] Criar model `Proposal` com vínculo obrigatório ao tenant.
+- [X] Criar model `ProposalCoveredItem` com vínculo obrigatório ao tenant.
+- [X] Criar listagem de propostas com filtros.
+- [X] Criar formulário de proposta.
+- [X] Criar detalhe de proposta.
+- [X] Permitir múltiplos itens cobertos na proposta.
+- [X] Validar que cliente, seguradora e ramo pertencem ao tenant atual.
 
 ### Sprint 6 — Apólices e Geração a partir de Proposta
 
 Objetivo: converter propostas aprovadas em apólices.
 
-- [ ] Criar model `Policy` com vínculo obrigatório ao tenant.
-- [ ] Criar model `PolicyCoveredItem` com vínculo obrigatório ao tenant.
-- [ ] Criar service `generate_policy_from_proposal`.
-- [ ] Criar botão `Gerar apólice` no detalhe da proposta.
-- [ ] Bloquear geração duplicada de apólice.
-- [ ] Copiar dados principais da proposta para a apólice.
-- [ ] Copiar itens cobertos da proposta para a apólice.
-- [ ] Atualizar status da proposta para `converted`.
+- [X] Criar model `Policy` com vínculo obrigatório ao tenant.
+- [X] Criar model `PolicyCoveredItem` com vínculo obrigatório ao tenant.
+- [X] Criar service `generate_policy_from_proposal`.
+- [X] Criar botão `Gerar apólice` no detalhe da proposta.
+- [X] Bloquear geração duplicada de apólice.
+- [X] Copiar dados principais da proposta para a apólice.
+- [X] Copiar itens cobertos da proposta para a apólice.
+- [X] Atualizar status da proposta para `converted`.
 
 ### Sprint 7 — Sinistros, Endossos e Renovações
 
 Objetivo: completar ciclo operacional de apólices.
 
-- [ ] Criar model `Claim` com vínculo obrigatório ao tenant.
-- [ ] Exigir vínculo do sinistro com `PolicyCoveredItem`.
-- [ ] Criar CRUD de sinistros.
-- [ ] Validar que item coberto pertence à apólice e ao tenant.
-- [ ] Criar model `Endorsement`.
-- [ ] Criar CRUD de endossos.
-- [ ] Criar model `Renewal`.
-- [ ] Criar tela de renovações.
+- [X] Criar model `Claim` com vínculo obrigatório ao tenant.
+- [X] Exigir vínculo do sinistro com `PolicyCoveredItem`.
+- [X] Criar CRUD de sinistros.
+- [X] Validar que item coberto pertence à apólice e ao tenant.
+- [X] Criar model `Endorsement`.
+- [X] Criar CRUD de endossos.
+- [X] Criar model `Renewal`.
+- [X] Criar tela de renovações.
 
-### Sprint 8 — Anexos e Media Protegida
+### Sprint 8 — Anexos e Media Protegiday
 
 Objetivo: implementar upload e download seguro.
 
-- [ ] Criar model `Attachment` com vínculo obrigatório ao tenant.
-- [ ] Criar upload para clientes.
-- [ ] Criar upload para propostas.
-- [ ] Criar upload para apólices.
-- [ ] Criar upload para sinistros.
-- [ ] Criar view protegida de download.
-- [ ] Validar permissão por tenant antes de servir arquivo.
-- [ ] Remover qualquer exposição pública direta de media sensível.
+- [X] Criar model `Attachment` com vínculo obrigatório ao tenant.
+- [X] Criar upload para clientes.
+- [X] Criar upload para propostas.
+- [X] Criar upload para apólices.
+- [X] Criar upload para sinistros.
+- [X] Criar view protegida de download.
+- [X] Validar permissão por tenant antes de servir arquivo.
+- [X] Remover qualquer exposição pública direta de media sensível.
 
 ### Sprint 9 — CRM, Pipeline e Kanban
 
 Objetivo: implementar gestão comercial visual.
 
-- [ ] Criar model `Pipeline` com vínculo obrigatório ao tenant.
-- [ ] Criar model `PipelineStage` com cor e posição.
-- [ ] Criar model `Deal` com vínculo obrigatório ao tenant.
-- [ ] Criar pipeline padrão ao cadastrar corretora.
-- [ ] Criar tela CRM em grid.
-- [ ] Criar tela CRM em kanban.
-- [ ] Implementar movimentação de cards entre etapas.
-- [ ] Persistir mudança de etapa respeitando tenant.
+- [X] Criar model `Pipeline` com vínculo obrigatório ao tenant.
+- [X] Criar model `PipelineStage` com cor e posição.
+- [X] Criar model `Deal` com vínculo obrigatório ao tenant.
+- [X] Criar pipeline padrão ao cadastrar corretora.
+- [X] Criar tela CRM em grid.
+- [X] Criar tela CRM em kanban.
+- [X] Implementar movimentação de cards entre etapas.
+- [X] Persistir mudança de etapa respeitando tenant.
 
 ### Sprint 10 — Agentes, Produtores e Comissões
 
 Objetivo: implementar cálculo financeiro operacional.
 
-- [ ] Criar model `Agent`.
-- [ ] Criar model `Producer`.
-- [ ] Permitir produtor vinculado a agente ou diretamente à corretora.
-- [ ] Criar model `Commission`.
-- [ ] Criar model `CommissionSplit`.
-- [ ] Implementar cálculo de comissão bruta.
-- [ ] Implementar cálculo de repasses.
-- [ ] Validar que repasses não excedem comissão bruta.
+- [X] Criar model `Agent`.
+- [X] Criar model `Producer`.
+- [X] Permitir produtor vinculado a agente ou diretamente à corretora.
+- [X] Criar model `Commission`.
+- [X] Criar model `CommissionSplit`.
+- [X] Implementar cálculo de comissão bruta.
+- [X] Implementar cálculo de repasses.
+- [X] Validar que repasses não excedem comissão bruta.
 
 ### Sprint 11 — Dashboard
 
 Objetivo: entregar visão geral da corretora.
 
-- [ ] Criar app `dashboard`.
-- [ ] Criar cards de métricas principais.
-- [ ] Criar gráfico de propostas por status.
-- [ ] Criar gráfico de apólices por ramo.
-- [ ] Criar gráfico de funil de negociações/leads.
-- [ ] Criar métricas de comissões e repasses.
-- [ ] Criar lista de apólices a vencer.
-- [ ] Filtrar todas as métricas por tenant.
+- [X] Criar app `dashboard`.
+- [X] Criar cards de métricas principais.
+- [X] Criar gráfico de propostas por status.
+- [X] Criar gráfico de apólices por ramo.
+- [X] Criar gráfico de funil de negociações/leads.
+- [X] Criar métricas de comissões e repasses.
+- [X] Criar lista de apólices a vencer.
+- [X] Filtrar todas as métricas por tenant.
 
 ### Sprint 12 — Relatórios PDF/CSV
 
 Objetivo: disponibilizar relatórios exportáveis.
 
-- [ ] Criar app `reports`.
-- [ ] Criar model `ReportExport`.
-- [ ] Criar menu de relatórios.
-- [ ] Criar filtros padrão por período e status.
-- [ ] Implementar exportação CSV.
-- [ ] Implementar exportação PDF com ReportLab.
-- [ ] Salvar relatórios em media protegida.
-- [ ] Criar notificação ao finalizar exportação.
+- [X] Criar app `reports`.
+- [X] Criar model `ReportExport`.
+- [X] Criar menu de relatórios.
+- [X] Criar filtros padrão por período e status.
+- [X] Implementar exportação CSV.
+- [X] Implementar exportação PDF com ReportLab.
+- [X] Salvar relatórios em media protegida.
+- [X] Criar notificação ao finalizar exportação.
 
 ### Sprint 13 — Celery, RabbitMQ e Redis
 

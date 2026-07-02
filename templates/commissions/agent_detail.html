@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ object.name }} | SCSI{% endblock %}
+{% block page_title %}Agente{% endblock %}
+
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'agent_update' object.pk %}">Editar</a>{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">{{ object.name }}</h5></div><div class="card-body"><div class="row g-4"><div class="col-md-3"><div class="fw-semibold text-dark">Tipo</div><span class="text-muted">{{ object.get_type_display }}</span></div><div class="col-md-3"><div class="fw-semibold text-dark">Documento</div><span class="text-muted">{{ object.document }}</span></div><div class="col-md-3"><div class="fw-semibold text-dark">Comissao padrao</div><span class="text-muted">{{ object.default_commission_rate }}%</span></div></div></div></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ object.name }} | SCSI{% endblock %}
+{% block page_title %}Seguradora{% endblock %}
+
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'insurer_update' object.pk %}">Editar</a>{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">{{ object.name }}</h5></div><div class="card-body"><div class="row g-4"><div class="col-md-4"><div class="fw-semibold text-dark">CNPJ</div><span class="text-muted">{{ object.cnpj }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Email</div><span class="text-muted">{{ object.contact_email|default:'-' }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Telefone</div><span class="text-muted">{{ object.phone|default:'-' }}</span></div></div></div></div>
+{% endblock %}

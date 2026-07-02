@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Seguradoras | SCSI{% endblock %}
+{% block page_title %}Seguradoras{% endblock %}
+
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'insurer_create' %}"><i class="feather-plus me-2"></i>Nova seguradora</a>{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full">
+    <div class="card-header"><h5 class="card-title">Seguradoras</h5></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Nome</th><th>CNPJ</th><th>Email</th><th>Telefone</th><th class="text-end">Acoes</th></tr></thead>
+                <tbody>
+                    {% for insurer in insurers %}
+                        <tr>
+                            <td><a href="{% url 'insurer_detail' insurer.pk %}">{{ insurer.name }}</a></td>
+                            <td>{{ insurer.cnpj }}</td>
+                            <td>{{ insurer.contact_email|default:'-' }}</td>
+                            <td>{{ insurer.phone|default:'-' }}</td>
+                            <td class="text-end"><a class="btn btn-sm btn-light-brand" href="{% url 'insurer_update' insurer.pk %}">Editar</a> <a class="btn btn-sm btn-light-brand" href="{% url 'insurer_delete' insurer.pk %}">Excluir</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">Nenhuma seguradora cadastrada.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Endossos | SCSI{% endblock %}
+{% block page_title %}Endossos{% endblock %}
+
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'endorsement_create' %}"><i class="feather-plus me-2"></i>Novo endosso</a>{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">Endossos</h5></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Apolice</th><th>Tipo</th><th>Status</th><th>Vigencia</th><th>Descricao</th><th class="text-end">Acoes</th></tr></thead><tbody>{% for endorsement in endorsements %}<tr><td>{{ endorsement.policy.policy_number }}</td><td><a href="{% url 'endorsement_detail' endorsement.pk %}">{{ endorsement.get_type_display }}</a></td><td><span class="badge bg-soft-primary text-primary">{{ endorsement.get_status_display }}</span></td><td>{{ endorsement.effective_date|default:'-' }}</td><td>{{ endorsement.description|truncatechars:80 }}</td><td class="text-end"><a class="btn btn-sm btn-light-brand" href="{% url 'endorsement_update' endorsement.pk %}">Editar</a> <a class="btn btn-sm btn-light-brand" href="{% url 'endorsement_delete' endorsement.pk %}">Excluir</a></td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">Nenhum endosso cadastrado.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

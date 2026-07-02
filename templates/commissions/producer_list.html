@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Produtores | SCSI{% endblock %}
+{% block page_title %}Produtores{% endblock %}
+
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'agent_list' %}">Agentes</a><a class="btn btn-primary" href="{% url 'producer_create' %}"><i class="feather-plus me-2"></i>Novo produtor</a>{% endblock %}
+
+{% block content %}
+<div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">Produtores</h5></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Nome</th><th>Agente</th><th>Documento</th><th>Comissao padrao</th><th class="text-end">Acoes</th></tr></thead><tbody>{% for producer in producers %}<tr><td><a href="{% url 'producer_detail' producer.pk %}">{{ producer.name }}</a></td><td>{{ producer.agent.name|default:'Direto da corretora' }}</td><td>{{ producer.document }}</td><td>{{ producer.default_commission_rate }}%</td><td class="text-end"><a class="btn btn-sm btn-light-brand" href="{% url 'producer_update' producer.pk %}">Editar</a> <a class="btn btn-sm btn-light-brand" href="{% url 'producer_delete' producer.pk %}">Excluir</a></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">Nenhum produtor cadastrado.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

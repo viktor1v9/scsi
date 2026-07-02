@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Relatorios | SCSI{% endblock %}
+{% block page_title %}Relatorios{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    {% for value, label in report_types %}
+        <div class="col-xxl-3 col-md-4 col-sm-6">
+            <div class="card stretch stretch-full">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="avatar-text avatar-md bg-soft-primary text-primary"><i class="feather-file-text"></i></span>
+                    <div><div class="fw-semibold text-dark">{{ label }}</div><div class="fs-12 text-muted">PDF ou CSV protegido</div></div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="card stretch stretch-full mb-4">
+    <div class="card-header"><h5 class="card-title">Gerar relatorio</h5></div>
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row g-3">
+                <div class="col-md-3"><label class="form-label" for="{{ form.report_type.id_for_label }}">Relatorio</label>{{ form.report_type }}{{ form.report_type.errors }}</div>
+                <div class="col-md-2"><label class="form-label" for="{{ form.format.id_for_label }}">Formato</label>{{ form.format }}{{ form.format.errors }}</div>
+                <div class="col-md-2"><label class="form-label" for="{{ form.start_date.id_for_label }}">Inicio</label>{{ form.start_date }}{{ form.start_date.errors }}</div>
+                <div class="col-md-2"><label class="form-label" for="{{ form.end_date.id_for_label }}">Fim</label>{{ form.end_date }}{{ form.end_date.errors }}</div>
+                <div class="col-md-3"><label class="form-label" for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}{{ form.status.errors }}</div>
+            </div>
+            <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit"><i class="feather-download me-2"></i>Gerar exportacao</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card stretch stretch-full">
+    <div class="card-header"><h5 class="card-title">Historico de exportacoes</h5></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Relatorio</th><th>Formato</th><th>Status</th><th>Linhas</th><th>Arquivo</th><th>Solicitado em</th><th class="text-end">Acoes</th></tr></thead>
+                <tbody>
+                    {% for export in exports %}
+                        <tr>
+                            <td>{{ export.get_report_type_display }}</td>
+                            <td>{{ export.get_format_display }}</td>
+                            <td>{% if export.status == 'completed' %}<span class="badge bg-soft-success text-success">{{ export.get_status_display }}</span>{% elif export.status == 'failed' %}<span class="badge bg-soft-danger text-danger">{{ export.get_status_display }}</span>{% else %}<span class="badge bg-soft-warning text-warning">{{ export.get_status_display }}</span>{% endif %}</td>
+                            <td>{{ export.row_count }}</td>
+                            <td>{{ export.original_name|default:'-' }}</td>
+                            <td>{{ export.created_at }}</td>
+                            <td class="text-end">{% if export.status == 'completed' %}<a class="btn btn-sm btn-light-brand" href="{% url 'report_download' export.pk %}">Baixar</a>{% elif export.error_message %}<span class="text-danger fs-12">{{ export.error_message|truncatechars:80 }}</span>{% else %}-{% endif %}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted py-4">Nenhuma exportacao gerada.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

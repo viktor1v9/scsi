@@ -17,12 +17,22 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
-from core.views import DashboardView, LandingView, health_check
+from core.views import LandingView, health_check
 
 urlpatterns = [
     path('', LandingView.as_view(), name='landing'),
-    path('dashboard/', DashboardView.as_view(), name='dashboard'),
+    path('dashboard/', include('dashboard.urls')),
     path('accounts/', include('accounts.urls')),
+    path('clientes/', include('clients.urls')),
+    path('seguradoras/', include('insurers.urls')),
+    path('ramos/', include('insurance_lines.urls')),
+    path('propostas/', include('proposals.urls')),
+    path('apolices/', include('policies.urls')),
+    path('sinistros/', include('claims.urls')),
+    path('attachments/', include('attachments.urls')),
+    path('crm/', include('crm.urls')),
+    path('comissoes/', include('commissions.urls')),
+    path('relatorios/', include('reports.urls')),
     path('health/', health_check, name='health'),
     path('admin/', admin.site.urls),
 ]

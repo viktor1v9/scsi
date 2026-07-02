@@ -134,6 +134,9 @@ class AccountRegistrationForm(forms.Form):
             plan=Brokerage.Plan.FREE,
             is_active=True,
         )
+        from crm.services import create_default_pipeline
+
+        create_default_pipeline(brokerage=brokerage)
         user = User.objects.create_user(
             email=self.cleaned_data['email'],
             password=self.cleaned_data['password1'],

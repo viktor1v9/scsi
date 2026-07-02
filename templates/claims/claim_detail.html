@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ object.claim_number }} | SCSI{% endblock %}
+{% block page_title %}Sinistro {{ object.claim_number }}{% endblock %}
+
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'claim_update' object.pk %}">Editar</a>{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card stretch stretch-full">
+            <div class="card-header"><h5 class="card-title">Dados principais</h5></div>
+            <div class="card-body"><div class="row g-4"><div class="col-md-4"><div class="fw-semibold text-dark">Apolice</div><a href="{% url 'policy_detail' object.policy.pk %}">{{ object.policy.policy_number }}</a></div><div class="col-md-4"><div class="fw-semibold text-dark">Item coberto</div><span class="text-muted">{{ object.covered_item.description }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Status</div><span class="badge bg-soft-primary text-primary">{{ object.get_status_display }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Abertura</div><span class="text-muted">{{ object.opened_at }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Data do evento</div><span class="text-muted">{{ object.event_date|default:'-' }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Valor estimado</div><span class="text-muted">R$ {{ object.estimated_amount }}</span></div><div class="col-md-4"><div class="fw-semibold text-dark">Valor indenizado</div><span class="text-muted">R$ {{ object.indemnified_amount }}</span></div></div><hr><div class="fw-semibold text-dark mb-2">Descricao</div><p class="text-muted mb-0">{{ object.description }}</p></div>
+        </div>
+    </div>
+    <div class="col-xl-4"><div class="card stretch stretch-full"><div class="card-header"><h5 class="card-title">Resumo IA</h5></div><div class="card-body"><p class="text-muted mb-0">{{ object.ai_summary|default:'Resumo ainda nao gerado.' }}</p></div></div></div>
+</div>
+{% include 'attachments/_attachments.html' %}
+{% endblock %}

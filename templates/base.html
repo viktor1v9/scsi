@@ -33,25 +33,67 @@
                         </a>
                     </li>
                     <li class="nxl-item">
-                        <a class="nxl-link" href="javascript:void(0);">
+                        <a class="nxl-link" href="{% url 'client_list' %}">
                             <span class="nxl-micon"><i class="feather-users"></i></span>
                             <span class="nxl-mtext">Clientes</span>
                         </a>
                     </li>
                     <li class="nxl-item">
-                        <a class="nxl-link" href="javascript:void(0);">
+                        <a class="nxl-link" href="{% url 'insurer_list' %}">
+                            <span class="nxl-micon"><i class="feather-shield"></i></span>
+                            <span class="nxl-mtext">Seguradoras</span>
+                        </a>
+                    </li>
+                    <li class="nxl-item">
+                        <a class="nxl-link" href="{% url 'insurance_line_list' %}">
+                            <span class="nxl-micon"><i class="feather-layers"></i></span>
+                            <span class="nxl-mtext">Ramos</span>
+                        </a>
+                    </li>
+                    <li class="nxl-item">
+                        <a class="nxl-link" href="{% url 'proposal_list' %}">
                             <span class="nxl-micon"><i class="feather-at-sign"></i></span>
                             <span class="nxl-mtext">Propostas</span>
                         </a>
                     </li>
                     <li class="nxl-item">
-                        <a class="nxl-link" href="javascript:void(0);">
+                        <a class="nxl-link" href="{% url 'policy_list' %}">
                             <span class="nxl-micon"><i class="feather-briefcase"></i></span>
                             <span class="nxl-mtext">Apolices</span>
                         </a>
                     </li>
                     <li class="nxl-item">
-                        <a class="nxl-link" href="javascript:void(0);">
+                        <a class="nxl-link" href="{% url 'claim_list' %}">
+                            <span class="nxl-micon"><i class="feather-alert-circle"></i></span>
+                            <span class="nxl-mtext">Sinistros</span>
+                        </a>
+                    </li>
+                    <li class="nxl-item">
+                        <a class="nxl-link" href="{% url 'endorsement_list' %}">
+                            <span class="nxl-micon"><i class="feather-edit-3"></i></span>
+                            <span class="nxl-mtext">Endossos</span>
+                        </a>
+                    </li>
+                    <li class="nxl-item">
+                        <a class="nxl-link" href="{% url 'renewal_list' %}">
+                            <span class="nxl-micon"><i class="feather-refresh-cw"></i></span>
+                            <span class="nxl-mtext">Renovacoes</span>
+                        </a>
+                    </li>
+                    <li class="nxl-item">
+                        <a class="nxl-link" href="{% url 'deal_list' %}">
+                            <span class="nxl-micon"><i class="feather-grid"></i></span>
+                            <span class="nxl-mtext">CRM</span>
+                        </a>
+                    </li>
+                    <li class="nxl-item">
+                        <a class="nxl-link" href="{% url 'commission_list' %}">
+                            <span class="nxl-micon"><i class="feather-dollar-sign"></i></span>
+                            <span class="nxl-mtext">Comissoes</span>
+                        </a>
+                    </li>
+                    <li class="nxl-item">
+                        <a class="nxl-link" href="{% url 'report_list' %}">
                             <span class="nxl-micon"><i class="feather-cast"></i></span>
                             <span class="nxl-mtext">Relatorios</span>
                         </a>
@@ -100,6 +142,11 @@
         </div>
         <div class="nxl-content">
             <div class="main-content">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
                 {% block content %}{% endblock %}
             </div>
             <footer class="footer">

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Proposta | SCSI{% endblock %}
+{% block page_title %}Proposta{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+    {% csrf_token %}
+    <div class="card stretch stretch-full mb-4">
+        <div class="card-header"><h5 class="card-title">Dados da proposta</h5></div>
+        <div class="card-body">
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row g-3">
+                <div class="col-md-4"><label class="form-label" for="{{ form.client.id_for_label }}">Cliente</label>{{ form.client }}{{ form.client.errors }}</div>
+                <div class="col-md-4"><label class="form-label" for="{{ form.insurer.id_for_label }}">Seguradora</label>{{ form.insurer }}{{ form.insurer.errors }}</div>
+                <div class="col-md-4"><label class="form-label" for="{{ form.insurance_line.id_for_label }}">Ramo</label>{{ form.insurance_line }}{{ form.insurance_line.errors }}</div>
+                <div class="col-md-4"><label class="form-label" for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}{{ form.status.errors }}</div>
+                <div class="col-md-4"><label class="form-label" for="{{ form.premium_amount.id_for_label }}">Valor de premio</label>{{ form.premium_amount }}{{ form.premium_amount.errors }}</div>
+                <div class="col-md-4"><label class="form-label" for="{{ form.commission_amount.id_for_label }}">Comissao estimada</label>{{ form.commission_amount }}{{ form.commission_amount.errors }}</div>
+                <div class="col-md-4"><label class="form-label" for="{{ form.proposed_start_date.id_for_label }}">Inicio proposto</label>{{ form.proposed_start_date }}{{ form.proposed_start_date.errors }}</div>
+                <div class="col-md-4"><label class="form-label" for="{{ form.proposed_end_date.id_for_label }}">Fim proposto</label>{{ form.proposed_end_date }}{{ form.proposed_end_date.errors }}</div>
+                <div class="col-12"><label class="form-label" for="{{ form.observations.id_for_label }}">Observacoes</label>{{ form.observations }}{{ form.observations.errors }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card stretch stretch-full">
+        <div class="card-header"><h5 class="card-title">Itens cobertos</h5></div>
+        <div class="card-body">
+            {{ formset.management_form }}
+            {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+            <div class="row g-3">
+                {% for item_form in formset %}
+                    <div class="col-lg-4">
+                        <div class="p-3 border border-dashed rounded-3 h-100">
+                            {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+                            <div class="mb-3"><label class="form-label" for="{{ item_form.item_type.id_for_label }}">Tipo</label>{{ item_form.item_type }}{{ item_form.item_type.errors }}</div>
+                            <div class="mb-3"><label class="form-label" for="{{ item_form.description.id_for_label }}">Descricao</label>{{ item_form.description }}{{ item_form.description.errors }}</div>
+                            {% if item_form.DELETE %}<div class="form-check"><label class="form-check-label">{{ item_form.DELETE }} Remover item</label></div>{% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary" type="submit">Salvar proposta</button>
+                <a class="btn btn-light-brand" href="{% url 'proposal_list' %}">Cancelar</a>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
