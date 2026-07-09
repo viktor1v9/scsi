@@ -47,6 +47,14 @@ def generate_report_export(export):
     return export
 
 
+def mark_report_export_failed(export, exc):
+    export.status = ReportExport.Status.FAILED
+    export.error_message = str(exc)
+    export.save(update_fields=['status', 'error_message', 'updated_at'])
+    create_report_notification(export, Notification.Level.ERROR, 'Falha ao enfileirar relatorio', str(exc))
+    return export
+
+
 def build_report(export):
     builders = {
         ReportExport.ReportType.GENERAL: build_general_report,

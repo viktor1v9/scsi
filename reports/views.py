@@ -7,7 +7,8 @@ from django.views.generic import TemplateView
 
 from reports.forms import ReportExportForm
 from reports.models import ReportExport
-from reports.services import generate_report_export
+from reports.services import mark_report_export_failed
+from reports.tasks import generate_report_export_task
 
 
 class ReportListView(LoginRequiredMixin, TemplateView):
@@ -33,9 +34,10 @@ class ReportListView(LoginRequiredMixin, TemplateView):
             filters=form.filters_payload(),
         )
         try:
-            generate_report_export(export)
-            messages.success(request, 'Relatorio gerado com sucesso.')
-        except Exception:
+            generate_report_export_task.delay(export.pk, request.current_brokerage.pk)
+            messages.success(request, 'Relatorio solicitado com sucesso. Voce sera notificado ao finalizar.')
+        except Exception as exc:
+            mark_report_export_failed(export, exc)
             messages.error(request, 'Nao foi possivel gerar o relatorio. Consulte o historico para detalhes.')
         return redirect('report_list')
 

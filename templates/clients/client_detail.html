@@ -4,6 +4,7 @@
 {% block page_title %}Cliente{% endblock %}
 
 {% block page_actions %}
+<form method="post" action="{% url 'ai_entity_summary' 'client' object.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit"><i class="feather-zap me-2"></i>Resumir com IA</button></form>
 <a class="btn btn-light-brand" href="{% url 'client_update' object.pk %}">Editar</a>
 {% endblock %}
 
@@ -19,6 +20,10 @@
             <div class="col-md-4"><div class="fw-semibold text-dark">Telefone</div><span class="text-muted">{{ object.phone|default:'-' }}</span></div>
         </div>
     </div>
+</div>
+<div class="card stretch stretch-full mt-4">
+    <div class="card-header"><h5 class="card-title">Resumo IA</h5></div>
+    <div class="card-body"><p class="text-muted mb-0">{{ object.ai_summary|default:'Resumo ainda nao gerado.' }}</p></div>
 </div>
 {% include 'attachments/_attachments.html' %}
 {% endblock %}

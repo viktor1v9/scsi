@@ -2748,29 +2748,29 @@ Objetivo: disponibilizar relatórios exportáveis.
 
 Objetivo: estruturar execução assíncrona.
 
-- [ ] Configurar Celery no Django.
-- [ ] Configurar RabbitMQ como broker.
-- [ ] Configurar Redis como result backend.
-- [ ] Configurar Redis como cache da aplicação.
-- [ ] Instalar e configurar `dj-celery-panel`.
-- [ ] Criar fila `ai`.
-- [ ] Criar fila `reports`.
-- [ ] Criar task de exemplo com notificação.
+- [X] Configurar Celery no Django.
+- [X] Configurar RabbitMQ como broker.
+- [X] Configurar Redis como result backend.
+- [X] Configurar Redis como cache da aplicação.
+- [X] Instalar e configurar `dj-celery-panel`.
+- [X] Criar fila `ai`.
+- [X] Criar fila `reports`.
+- [X] Criar task de exemplo com notificação.
 
 ### Sprint 14 — IA para Resumos
 
 Objetivo: implementar resumos por entidade.
 
-- [ ] Configurar LangChain superior a 1.0.
-- [ ] Configurar LangGraph.
-- [ ] Configurar OpenAI com modelo `gpt-5.5-mini`.
-- [ ] Criar `EntitySummaryAgent`.
-- [ ] Criar task `summarize_client_task`.
-- [ ] Criar task `summarize_proposal_task`.
-- [ ] Criar task `summarize_policy_task`.
-- [ ] Criar task `summarize_claim_task`.
-- [ ] Salvar resumo em campo `ai_summary`.
-- [ ] Criar notificação ao finalizar resumo.
+- [X] Configurar LangChain superior a 1.0.
+- [X] Configurar LangGraph.
+- [X] Configurar OpenAI com modelo `gpt-5.5-mini`.
+- [X] Criar `EntitySummaryAgent`.
+- [X] Criar task `summarize_client_task`.
+- [X] Criar task `summarize_proposal_task`.
+- [X] Criar task `summarize_policy_task`.
+- [X] Criar task `summarize_claim_task`.
+- [X] Salvar resumo em campo `ai_summary`.
+- [X] Criar notificação ao finalizar resumo.
 
 ### Sprint 15 — Chat com Agente de IA
 

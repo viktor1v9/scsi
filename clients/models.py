@@ -23,6 +23,7 @@ class Client(TenantOwnedModel):
         choices=Status.choices,
         default=Status.ACTIVE,
     )
+    ai_summary = models.TextField(blank=True)
 
     class Meta:
         ordering = ['name']

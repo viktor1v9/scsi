@@ -3,7 +3,7 @@
 {% block title %}{{ object.claim_number }} | SCSI{% endblock %}
 {% block page_title %}Sinistro {{ object.claim_number }}{% endblock %}
 
-{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'claim_update' object.pk %}">Editar</a>{% endblock %}
+{% block page_actions %}<form method="post" action="{% url 'ai_entity_summary' 'claim' object.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit"><i class="feather-zap me-2"></i>Resumir com IA</button></form><a class="btn btn-light-brand" href="{% url 'claim_update' object.pk %}">Editar</a>{% endblock %}
 
 {% block content %}
 <div class="row g-4">

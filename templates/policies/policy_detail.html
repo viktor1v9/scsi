@@ -4,6 +4,7 @@
 {% block page_title %}Apolice {{ object.policy_number }}{% endblock %}
 
 {% block page_actions %}
+<form method="post" action="{% url 'ai_entity_summary' 'policy' object.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit"><i class="feather-zap me-2"></i>Resumir com IA</button></form>
 <a class="btn btn-light-brand" href="{% url 'proposal_detail' object.proposal.pk %}">Ver proposta</a>
 {% endblock %}
 

@@ -53,6 +53,8 @@ INSTALLED_APPS = [
     'dashboard.apps.DashboardConfig',
     'reports.apps.ReportsConfig',
     'notifications.apps.NotificationsConfig',
+    'ai_agents.apps.AiAgentsConfig',
+    'dj_celery_panel',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -168,6 +170,40 @@ EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
 EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=False)
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='no-reply@scsi.digital')
+
+OPENAI_API_KEY = env('OPENAI_API_KEY', default='').strip()
+OPENAI_MODEL = env('OPENAI_MODEL', default='gpt-5.5-mini')
+
+REDIS_CACHE_URL = env('REDIS_CACHE_URL', default='redis://localhost:6379/0')
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': REDIS_CACHE_URL,
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+        },
+    }
+}
+
+CELERY_BROKER_URL = env('CELERY_BROKER_URL', default='amqp://guest:guest@localhost:5672//')
+CELERY_RESULT_BACKEND = env('CELERY_RESULT_BACKEND', default='redis://localhost:6379/1')
+CELERY_TASK_ALWAYS_EAGER = env.bool('CELERY_TASK_ALWAYS_EAGER', default=DEBUG)
+CELERY_TASK_EAGER_PROPAGATES = env.bool('CELERY_TASK_EAGER_PROPAGATES', default=DEBUG)
+CELERY_TASK_DEFAULT_QUEUE = 'default'
+CELERY_TASK_ROUTES = {
+    'reports.tasks.*': {'queue': 'reports', 'routing_key': 'reports'},
+    'notifications.tasks.*': {'queue': 'default', 'routing_key': 'default'},
+    'ai_agents.tasks.*': {'queue': 'ai', 'routing_key': 'ai'},
+}
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_ENABLE_UTC = True
+
+DJ_CELERY_PANEL_SETTINGS = {
+    'LOAD_DEFAULT_CSS': True,
+}
 
 PUBLIC_PATHS = [
     '/',

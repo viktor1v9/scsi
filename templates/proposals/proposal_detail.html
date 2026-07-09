@@ -10,6 +10,7 @@
     <button class="btn btn-primary" type="submit">Gerar apolice</button>
 </form>
 {% endif %}
+<form method="post" action="{% url 'ai_entity_summary' 'proposal' object.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit"><i class="feather-zap me-2"></i>Resumir com IA</button></form>
 <a class="btn btn-light-brand" href="{% url 'proposal_update' object.pk %}">Editar</a>
 {% endblock %}
 
