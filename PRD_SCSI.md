@@ -2776,27 +2776,27 @@ Objetivo: implementar resumos por entidade.
 
 Objetivo: criar chat operacional com dados do tenant.
 
-- [ ] Criar model `AIAgentSession`.
-- [ ] Criar model `AIAgentMessage`.
-- [ ] Criar tela de chat no menu lateral.
-- [ ] Criar lista de sessões por usuário.
-- [ ] Criar envio de mensagem.
-- [ ] Implementar tools tenant-safe.
-- [ ] Implementar resposta em Markdown.
-- [ ] Implementar renderização de Markdown como HTML.
-- [ ] Implementar efeito stream na interface.
+- [X] Criar model `AIAgentSession`.
+- [X] Criar model `AIAgentMessage`.
+- [X] Criar tela de chat no menu lateral.
+- [X] Criar lista de sessões por usuário.
+- [X] Criar envio de mensagem.
+- [X] Implementar tools tenant-safe.
+- [X] Implementar resposta em Markdown.
+- [X] Implementar renderização de Markdown como HTML.
+- [X] Implementar efeito stream na interface.
 
 ### Sprint 16 — Notificações
 
 Objetivo: informar conclusão de tarefas assíncronas.
 
-- [ ] Criar app `notifications`.
-- [ ] Criar model `Notification`.
-- [ ] Criar badge de notificações não lidas.
-- [ ] Criar dropdown de notificações.
-- [ ] Criar polling periódico.
-- [ ] Marcar notificação como lida.
-- [ ] Vincular notificações a relatórios e resumos de IA.
+- [X] Criar app `notifications`.
+- [X] Criar model `Notification`.
+- [X] Criar badge de notificações não lidas.
+- [X] Criar dropdown de notificações.
+- [X] Criar polling periódico.
+- [X] Marcar notificação como lida.
+- [X] Vincular notificações a relatórios e resumos de IA.
 
 ### Sprint 17 — Admin Django
 

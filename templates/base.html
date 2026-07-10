@@ -98,6 +98,12 @@
                             <span class="nxl-mtext">Relatorios</span>
                         </a>
                     </li>
+                    <li class="nxl-item">
+                        <a class="nxl-link" href="{% url 'ai_chat' %}">
+                            <span class="nxl-micon"><i class="feather-message-circle"></i></span>
+                            <span class="nxl-mtext">Chat IA</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -112,7 +118,21 @@
             <div class="header-right ms-auto">
                 <div class="d-flex align-items-center">
                     <a class="nxl-head-link me-0" href="javascript:void(0);"><i class="feather-search"></i></a>
-                    <a class="nxl-head-link me-0" href="javascript:void(0);"><i class="feather-bell"></i></a>
+                    <div class="dropdown" id="notificationDropdown" data-api-url="{% url 'notification_api' %}">
+                        <a class="nxl-head-link me-0 position-relative" data-bs-toggle="dropdown" href="javascript:void(0);" aria-expanded="false">
+                            <i class="feather-bell"></i>
+                            <span class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill d-none" id="notificationBadge">0</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end nxl-h-dropdown" style="width: 360px; max-width: 90vw;">
+                            <div class="px-3 py-3 border-bottom d-flex align-items-center justify-content-between">
+                                <h6 class="mb-0 text-dark">Notificacoes</h6>
+                                <span class="badge bg-soft-primary text-primary" id="notificationUnreadLabel">0 nao lidas</span>
+                            </div>
+                            <div id="notificationList" style="max-height: 360px; overflow-y: auto;">
+                                <div class="p-4 text-center text-muted">Carregando notificacoes...</div>
+                            </div>
+                        </div>
+                    </div>
                     <form method="post" action="{% url 'logout' %}" class="ms-2">
                         {% csrf_token %}
                         <button class="btn btn-light-brand btn-sm" type="submit">Sair</button>
@@ -167,6 +187,67 @@
     <script src="{% static 'js/common-init.min.js' %}"></script>
     <script src="{% static 'js/dashboard-init.min.js' %}"></script>
     <script src="{% static 'js/theme-customizer-init.min.js' %}"></script>
+    <script>
+        (function () {
+            var wrapper = document.getElementById('notificationDropdown');
+            if (!wrapper) {
+                return;
+            }
+            var apiUrl = wrapper.getAttribute('data-api-url');
+            var badge = document.getElementById('notificationBadge');
+            var label = document.getElementById('notificationUnreadLabel');
+            var list = document.getElementById('notificationList');
+
+            function escapeHtml(value) {
+                return String(value || '').replace(/[&<>"]/g, function (char) {
+                    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[char];
+                });
+            }
+
+            function levelClass(level) {
+                if (level === 'success') return 'text-success';
+                if (level === 'warning') return 'text-warning';
+                if (level === 'error') return 'text-danger';
+                return 'text-primary';
+            }
+
+            function render(data) {
+                var count = data.unread_count || 0;
+                badge.textContent = count;
+                label.textContent = count + ' nao lidas';
+                badge.classList.toggle('d-none', count === 0);
+
+                if (!data.notifications || data.notifications.length === 0) {
+                    list.innerHTML = '<div class="p-4 text-center text-muted">Nenhuma notificacao.</div>';
+                    return;
+                }
+
+                list.innerHTML = data.notifications.map(function (notification) {
+                    var unreadClass = notification.status === 'unread' ? 'bg-soft-primary' : '';
+                    return '<a class="dropdown-item d-block py-3 border-bottom ' + unreadClass + '" href="' + notification.open_url + '">' +
+                        '<div class="d-flex gap-3">' +
+                            '<span class="avatar-text avatar-sm bg-gray-100 ' + levelClass(notification.level) + '"><i class="feather-bell"></i></span>' +
+                            '<span class="flex-grow-1 overflow-hidden">' +
+                                '<span class="d-block fw-semibold text-dark text-truncate">' + escapeHtml(notification.title) + '</span>' +
+                                '<span class="d-block fs-12 text-muted text-truncate">' + escapeHtml(notification.message) + '</span>' +
+                                '<span class="d-block fs-10 text-muted mt-1">' + escapeHtml(notification.created_at) + '</span>' +
+                            '</span>' +
+                        '</div>' +
+                    '</a>';
+                }).join('');
+            }
+
+            function pollNotifications() {
+                fetch(apiUrl, {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+                    .then(function (response) { return response.ok ? response.json() : null; })
+                    .then(function (data) { if (data) render(data); })
+                    .catch(function () {});
+            }
+
+            pollNotifications();
+            window.setInterval(pollNotifications, 30000);
+        })();
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

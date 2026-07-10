@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
 
 from base.models import TenantOwnedModel
 
@@ -32,3 +33,11 @@ class Notification(TenantOwnedModel):
 
     def __str__(self):
         return self.title
+
+    def get_open_url(self):
+        return reverse('notification_open', kwargs={'pk': self.pk})
+
+    def mark_as_read(self):
+        if self.status != self.Status.READ:
+            self.status = self.Status.READ
+            self.save(update_fields=['status', 'updated_at'])

@@ -34,6 +34,7 @@ urlpatterns = [
     path('comissoes/', include('commissions.urls')),
     path('relatorios/', include('reports.urls')),
     path('ia/', include('ai_agents.urls')),
+    path('notificacoes/', include('notifications.urls')),
     path('celery-panel/', include('dj_celery_panel.urls')),
     path('health/', health_check, name='health'),
     path('admin/', admin.site.urls),
