@@ -1,20 +1,10 @@
 from django.contrib import admin
 
+from base.admin import BrokerageListFilter, TenantAdminMixin, TenantInlineMixin
 from crm.models import Deal, Pipeline, PipelineStage
 
 
-class TenantAdminMixin:
-    def get_queryset(self, request):
-        queryset = super().get_queryset(request)
-        if request.user.is_superuser:
-            return queryset
-        membership = request.user.brokerage_memberships.filter(is_active=True).first()
-        if membership is None:
-            return queryset.none()
-        return queryset.filter(brokerage=membership.brokerage)
-
-
-class PipelineStageInline(admin.TabularInline):
+class PipelineStageInline(TenantInlineMixin, admin.TabularInline):
     model = PipelineStage
     extra = 0
     fields = ['brokerage', 'name', 'color', 'position']
@@ -23,7 +13,7 @@ class PipelineStageInline(admin.TabularInline):
 @admin.register(Pipeline)
 class PipelineAdmin(TenantAdminMixin, admin.ModelAdmin):
     list_display = ['name', 'brokerage', 'is_default', 'created_at']
-    list_filter = ['brokerage', 'is_default']
+    list_filter = [BrokerageListFilter, 'is_default', 'created_at', 'updated_at']
     search_fields = ['name']
     readonly_fields = ['created_at', 'updated_at']
     inlines = [PipelineStageInline]
@@ -32,7 +22,7 @@ class PipelineAdmin(TenantAdminMixin, admin.ModelAdmin):
 @admin.register(PipelineStage)
 class PipelineStageAdmin(TenantAdminMixin, admin.ModelAdmin):
     list_display = ['name', 'pipeline', 'brokerage', 'color', 'position']
-    list_filter = ['brokerage', 'pipeline']
+    list_filter = [BrokerageListFilter, ('pipeline', admin.RelatedOnlyFieldListFilter), 'created_at', 'updated_at']
     search_fields = ['name', 'pipeline__name']
     readonly_fields = ['created_at', 'updated_at']
 
@@ -40,6 +30,13 @@ class PipelineStageAdmin(TenantAdminMixin, admin.ModelAdmin):
 @admin.register(Deal)
 class DealAdmin(TenantAdminMixin, admin.ModelAdmin):
     list_display = ['title', 'brokerage', 'client', 'stage', 'value', 'status', 'stage_changed_at']
-    list_filter = ['brokerage', 'stage', 'status']
-    search_fields = ['title', 'client__name']
+    list_filter = [
+        BrokerageListFilter,
+        ('stage', admin.RelatedOnlyFieldListFilter),
+        'status',
+        'stage_changed_at',
+        'created_at',
+        'updated_at',
+    ]
+    search_fields = ['title', 'client__name', 'client__document', 'proposal__client__name', 'proposal__client__document']
     readonly_fields = ['created_at', 'updated_at', 'stage_changed_at']

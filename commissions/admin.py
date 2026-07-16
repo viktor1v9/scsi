@@ -1,34 +1,26 @@
 from django.contrib import admin
 
+from base.admin import BrokerageListFilter, TenantAdminMixin, TenantInlineMixin
 from commissions.models import Agent, Commission, CommissionSplit, Producer
-
-
-class TenantAdminMixin:
-    def get_queryset(self, request):
-        queryset = super().get_queryset(request)
-        if request.user.is_superuser:
-            return queryset
-        membership = request.user.brokerage_memberships.filter(is_active=True).first()
-        if membership is None:
-            return queryset.none()
-        return queryset.filter(brokerage=membership.brokerage)
 
 
 @admin.register(Agent)
 class AgentAdmin(TenantAdminMixin, admin.ModelAdmin):
-    list_display = ['name', 'brokerage', 'type', 'document', 'default_commission_rate']
-    list_filter = ['brokerage', 'type']
+    list_display = ['name', 'brokerage', 'type', 'document', 'default_commission_rate', 'created_at']
+    list_filter = [BrokerageListFilter, 'type', 'created_at', 'updated_at']
     search_fields = ['name', 'document']
+    readonly_fields = ['created_at', 'updated_at']
 
 
 @admin.register(Producer)
 class ProducerAdmin(TenantAdminMixin, admin.ModelAdmin):
-    list_display = ['name', 'brokerage', 'agent', 'document', 'default_commission_rate']
-    list_filter = ['brokerage', 'agent']
-    search_fields = ['name', 'document']
+    list_display = ['name', 'brokerage', 'agent', 'document', 'default_commission_rate', 'created_at']
+    list_filter = [BrokerageListFilter, ('agent', admin.RelatedOnlyFieldListFilter), 'created_at', 'updated_at']
+    search_fields = ['name', 'document', 'agent__name', 'agent__document']
+    readonly_fields = ['created_at', 'updated_at']
 
 
-class CommissionSplitInline(admin.TabularInline):
+class CommissionSplitInline(TenantInlineMixin, admin.TabularInline):
     model = CommissionSplit
     extra = 0
 
@@ -36,12 +28,30 @@ class CommissionSplitInline(admin.TabularInline):
 @admin.register(Commission)
 class CommissionAdmin(TenantAdminMixin, admin.ModelAdmin):
     list_display = ['id', 'brokerage', 'proposal', 'policy', 'status', 'premium_amount', 'commission_rate', 'gross_amount', 'brokerage_amount']
-    list_filter = ['brokerage', 'status']
-    search_fields = ['proposal__client__name', 'policy__policy_number']
+    list_filter = [BrokerageListFilter, 'status', 'created_at', 'updated_at']
+    search_fields = [
+        '=id',
+        'proposal__client__name',
+        'proposal__client__document',
+        'policy__policy_number',
+        'policy__client__name',
+        'policy__client__document',
+    ]
+    readonly_fields = ['gross_amount', 'brokerage_amount', 'created_at', 'updated_at']
     inlines = [CommissionSplitInline]
 
 
 @admin.register(CommissionSplit)
 class CommissionSplitAdmin(TenantAdminMixin, admin.ModelAdmin):
     list_display = ['commission', 'brokerage', 'recipient_type', 'agent', 'producer', 'rate', 'amount']
-    list_filter = ['brokerage', 'recipient_type']
+    list_filter = [BrokerageListFilter, 'recipient_type', 'created_at', 'updated_at']
+    search_fields = [
+        'commission__policy__policy_number',
+        'commission__proposal__client__name',
+        'commission__proposal__client__document',
+        'agent__name',
+        'agent__document',
+        'producer__name',
+        'producer__document',
+    ]
+    readonly_fields = ['created_at', 'updated_at']

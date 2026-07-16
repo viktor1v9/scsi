@@ -2802,12 +2802,12 @@ Objetivo: informar conclusão de tarefas assíncronas.
 
 Objetivo: preparar administração interna.
 
-- [ ] Registrar todas as entidades principais no Admin Django.
-- [ ] Adicionar filtros por tenant.
-- [ ] Adicionar filtros por status e datas.
-- [ ] Adicionar busca por nomes e documentos.
-- [ ] Exibir coluna `brokerage` em entidades sensíveis.
-- [ ] Restringir querysets do admin para staff não global.
+- [X] Registrar todas as entidades principais no Admin Django.
+- [X] Adicionar filtros por tenant.
+- [X] Adicionar filtros por status e datas.
+- [X] Adicionar busca por nomes e documentos.
+- [X] Exibir coluna `brokerage` em entidades sensíveis.
+- [X] Restringir querysets do admin para staff não global.
 
 ### Sprint 18 — Documentação MKDocs
 
