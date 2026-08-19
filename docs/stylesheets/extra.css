@@ -1,0 +1,22 @@
+:root {
+  --md-primary-fg-color: #3454d1;
+  --md-accent-fg-color: #3454d1;
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  color: #283c50;
+  font-weight: 600;
+}
+
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2,
+[data-md-color-scheme="slate"] .md-typeset h3 {
+  color: #eff0f6;
+}
+
+.md-typeset table:not([class]) th {
+  background: #eff0f6;
+  color: #283c50;
+}

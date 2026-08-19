@@ -2813,14 +2813,14 @@ Objetivo: preparar administração interna.
 
 Objetivo: documentar arquitetura e operação.
 
-- [ ] Criar pasta `docs/`.
-- [ ] Criar `mkdocs.yml`.
-- [ ] Configurar suporte a Mermaid.
-- [ ] Documentar arquitetura geral.
-- [ ] Documentar multi tenant.
-- [ ] Documentar deploy local.
-- [ ] Documentar deploy Swarm.
-- [ ] Documentar backup e restore.
+- [X] Criar pasta `docs/`.
+- [X] Criar `mkdocs.yml`.
+- [X] Configurar suporte a Mermaid.
+- [X] Documentar arquitetura geral.
+- [X] Documentar multi tenant.
+- [X] Documentar deploy local.
+- [X] Documentar deploy Swarm.
+- [X] Documentar backup e restore.
 
 ### Sprint 19 — Docker Local
 

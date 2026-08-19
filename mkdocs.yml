@@ -1,0 +1,69 @@
+site_name: SCSI
+site_description: Documentacao tecnica e operacional do Sistema de Corretora de Seguros Inteligente
+docs_dir: docs
+site_dir: site
+theme:
+  name: material
+  language: pt-BR
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Usar tema escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Usar tema claro
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.tracking
+    - content.code.copy
+    - content.tabs.link
+plugins:
+  - search:
+      lang: pt
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+extra_css:
+  - stylesheets/extra.css
+nav:
+  - Inicio: index.md
+  - Arquitetura:
+      - Visao geral: architecture/overview.md
+      - Multi-tenant: architecture/multi-tenant.md
+      - Modelagem de dados: architecture/data-model.md
+      - Seguranca e media: architecture/security.md
+      - Docker Swarm: architecture/docker-swarm.md
+  - Dominios: domain/overview.md
+  - Inteligencia artificial:
+      - Agentes e fluxos: ai/agents.md
+      - Tools e guardrails: ai/tools.md
+  - Processamento assincrono: operations/celery.md
+  - Implantacao:
+      - Ambiente local: deployment/local.md
+      - Producao: deployment/production.md
+      - Backup e restore: deployment/backup.md
+  - Operacao:
+      - Healthchecks: operations/healthchecks.md
+      - Troubleshooting: operations/troubleshooting.md
