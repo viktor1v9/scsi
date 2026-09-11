@@ -174,11 +174,11 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='no-reply@scsi.digital')
 OPENAI_API_KEY = env('OPENAI_API_KEY', default='').strip()
 OPENAI_MODEL = env('OPENAI_MODEL', default='gpt-5.5-mini')
 
-REDIS_CACHE_URL = env('REDIS_CACHE_URL', default='redis://localhost:6379/0')
+REDIS_URL = env('REDIS_URL', default='redis://localhost:6379/0')
 CACHES = {
     'default': {
         'BACKEND': 'django_redis.cache.RedisCache',
-        'LOCATION': REDIS_CACHE_URL,
+        'LOCATION': REDIS_URL,
         'OPTIONS': {
             'CLIENT_CLASS': 'django_redis.client.DefaultClient',
         },

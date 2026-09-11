@@ -17,13 +17,14 @@
 
 ## Cache Redis inesperado
 
-O settings usa `REDIS_CACHE_URL`. A variavel `REDIS_URL` presente no `.env.example` nao altera o cache atual. Defina o nome lido pelo settings e reinicie o processo.
+O settings usa `REDIS_URL`. No Compose, confirme que o hostname e `redis`, nao `localhost`; na execucao nativa, ajuste a URL para o endereco acessivel pela maquina host.
 
 ## Tasks nao executam
 
 - Em desenvolvimento, confirme se eager mode esta ativo; nesse caso a task roda dentro da requisicao.
 - Em modo assincrono, valide RabbitMQ, Redis, worker e nomes das filas.
 - Execute `celery -A core inspect ping`, `registered` e `active_queues`.
+- No Compose, execute esses diagnosticos com `docker compose exec celery_worker celery -A core inspect ping`.
 - Confirme que workers escutam `default,ai,reports`.
 - Procure estado de falha em `ReportExport` e notificacoes relacionadas.
 

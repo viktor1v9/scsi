@@ -2826,15 +2826,15 @@ Objetivo: documentar arquitetura e operação.
 
 Objetivo: padronizar ambiente local.
 
-- [ ] Criar `Dockerfile`.
-- [ ] Criar `docker-compose.yml`.
-- [ ] Configurar serviço `django_app`.
-- [ ] Configurar serviço `postgresql`.
-- [ ] Configurar serviço `rabbitmq`.
-- [ ] Configurar serviço `redis`.
-- [ ] Configurar serviço `celery_worker`.
-- [ ] Configurar serviço `celery_beat`.
-- [ ] Criar volumes locais.
+- [X] Criar `Dockerfile`.
+- [X] Criar `docker-compose.yml`.
+- [X] Configurar serviço `django_app`.
+- [X] Configurar serviço `postgresql`.
+- [X] Configurar serviço `rabbitmq`.
+- [X] Configurar serviço `redis`.
+- [X] Configurar serviço `celery_worker`.
+- [X] Configurar serviço `celery_beat`.
+- [X] Criar volumes locais.
 
 ### Sprint 20 — Docker Swarm e Traefik
 

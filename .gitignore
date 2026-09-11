@@ -16,9 +16,11 @@ db.sqlite3-journal
 media/
 staticfiles/
 site/
+celerybeat-schedule*
 
 # Environment variables
-.env
+.env*
+!.env.example
 
 # OS
 .DS_Store

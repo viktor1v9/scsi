@@ -1,0 +1,91 @@
+x-app-environment: &app-environment
+  DATABASE_URL: postgres://scsi:scsi@postgresql:5432/scsi
+  REDIS_URL: redis://redis:6379/0
+  CELERY_BROKER_URL: amqp://scsi:scsi@rabbitmq:5672//
+  CELERY_RESULT_BACKEND: redis://redis:6379/1
+  CELERY_TASK_ALWAYS_EAGER: "False"
+  CELERY_TASK_EAGER_PROPAGATES: "False"
+  MEDIA_ROOT: /app/media
+  STATIC_ROOT: /app/staticfiles
+
+x-app-service: &app-service
+  image: scsi-local:latest
+  env_file:
+    - .env
+  environment: *app-environment
+  init: true
+  depends_on:
+    - postgresql
+    - rabbitmq
+    - redis
+
+services:
+  django_app:
+    <<: *app-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - media_data:/app/media
+      - static_data:/app/staticfiles
+
+  postgresql:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: scsi
+      POSTGRES_USER: scsi
+      POSTGRES_PASSWORD: scsi
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: scsi
+      RABBITMQ_DEFAULT_PASS: scsi
+    ports:
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+  celery_worker:
+    <<: *app-service
+    command:
+      - celery
+      - -A
+      - core
+      - worker
+      - --loglevel=INFO
+      - --queues=default,ai,reports
+    volumes:
+      - media_data:/app/media
+
+  celery_beat:
+    <<: *app-service
+    command:
+      - celery
+      - -A
+      - core
+      - beat
+      - --loglevel=INFO
+      - --schedule=/var/lib/celery/celerybeat-schedule
+    volumes:
+      - celerybeat_data:/var/lib/celery
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+  redis_data:
+  media_data:
+  static_data:
+  celerybeat_data:
