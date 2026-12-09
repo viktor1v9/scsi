@@ -51,12 +51,12 @@
             <div class="card-body" style="min-height: 460px;">
                 <div class="alert alert-soft-primary border border-primary-subtle">O agente responde em Markdown usando apenas dados da corretora atual. Ele nao acessa arquivos fora de views protegidas.</div>
                 <div class="d-flex flex-column gap-3" id="chatMessages">
-                    {% for message in messages %}
+                    {% for message in conversation_messages %}
                         <div class="d-flex {% if message.role == 'user' %}justify-content-end{% else %}justify-content-start{% endif %}">
                             <div class="p-3 rounded-3 {% if message.role == 'user' %}bg-primary text-white{% else %}bg-gray-100 text-dark{% endif %}" style="max-width: 78%;">
                                 <div class="fs-11 fw-semibold text-uppercase mb-2">{{ message.get_role_display }}</div>
                                 {% if message.role == 'assistant' %}
-                                    <div class="markdown-body {% if stream_message_id == message.pk|stringformat:'s' %}stream-message{% endif %}" data-full-text="{{ message.content_markdown|escape }}">{{ message.content_markdown|markdown_to_html }}</div>
+                                    <div class="markdown-body {% if stream_message_id == message.pk|stringformat:'s' %}stream-message{% endif %}">{{ message.content_markdown|markdown_to_html }}</div>
                                 {% else %}
                                     <div style="white-space: pre-wrap;">{{ message.content_markdown }}</div>
                                 {% endif %}
@@ -88,6 +88,7 @@
 <style>
     .markdown-body p:last-child { margin-bottom: 0; }
     .markdown-body ul { margin-bottom: 0; padding-left: 1.25rem; }
+    .stream-typing { white-space: pre-wrap; }
     .typing-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3454d1; animation: pulse 1s infinite; }
     @keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 </style>
@@ -100,14 +101,18 @@
         if (!element) {
             return;
         }
-        var source = element.getAttribute('data-full-text') || '';
+        var formatted = Array.from(element.childNodes);
+        var source = element.innerText;
         var index = 0;
-        element.innerHTML = '';
+        element.classList.add('stream-typing');
         function tick() {
             index += 4;
-            element.textContent = source.slice(0, index);
             if (index < source.length) {
+                element.textContent = source.slice(0, index);
                 window.setTimeout(tick, 18);
+            } else {
+                element.replaceChildren(...formatted);
+                element.classList.remove('stream-typing');
             }
         }
         tick();

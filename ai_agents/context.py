@@ -1,5 +1,6 @@
 from claims.models import Claim
 from clients.models import Client
+from crm.models import Deal
 from policies.models import Policy
 from proposals.models import Proposal
 
@@ -71,6 +72,19 @@ def build_claim_context(claim):
     )
 
 
+def build_deal_context(deal):
+    return '\n'.join(
+        [
+            f'Negociacao: {deal.title}',
+            f'Cliente: {deal.client.name}',
+            f'Pipeline: {deal.stage.pipeline.name}',
+            f'Etapa: {deal.stage.name}',
+            f'Status: {deal.get_status_display()}',
+            f'Valor: {deal.value}',
+        ]
+    )
+
+
 ENTITY_CONFIG = {
     'client': {
         'model': Client,
@@ -102,6 +116,14 @@ ENTITY_CONFIG = {
         'builder': build_claim_context,
         'redirect_name': 'claim_detail',
         'select_related': ['policy', 'covered_item'],
+        'prefetch_related': [],
+    },
+    'deal': {
+        'model': Deal,
+        'label': 'negociacao',
+        'builder': build_deal_context,
+        'redirect_name': 'deal_detail',
+        'select_related': ['client', 'stage__pipeline'],
         'prefetch_related': [],
     },
 }

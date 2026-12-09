@@ -1,6 +1,6 @@
 # Arquitetura Docker Swarm
 
-Esta pagina define a topologia **planejada** para producao. O arquivo `docker-stack.yml` sera implementado em sprint posterior.
+A stack `docker-stack.yml` define a topologia de producao para uma VPS Ubuntu com Docker Swarm.
 
 ## Redes
 
@@ -10,7 +10,6 @@ flowchart TB
     CF --> T[Traefik]
     subgraph traefik_public
       T --> W[django_app]
-      T --> DOCS[mkdocs opcional]
     end
     subgraph scsi_v1_internal
       W --> PG[(postgresql)]
@@ -26,14 +25,17 @@ flowchart TB
       W --> VOL
     end
     subgraph scsi_v1_egress
-      CW --> OPENAI[OpenAI API]
-      CB --> OPENAI
+      EG[Saida para internet]
     end
+    W --> EG
+    CW --> EG
+    CB --> EG
+    EG --> OPENAI[OpenAI API]
 ```
 
-Somente Traefik publica portas. Django participa de `traefik_public` e `scsi_v1_internal`; PostgreSQL, Redis e RabbitMQ participam apenas da interna. `celery_worker` e `celery_beat` participam de `scsi_v1_internal` e `scsi_v1_egress`, mas nunca de `traefik_public`.
+Somente Traefik publica portas. Django participa de `traefik_public` e `scsi_v1_internal` e usa `scsi_v1_egress` para o chat com a OpenAI. PostgreSQL, Redis e RabbitMQ ficam na rede interna. `celery_worker` e `celery_beat` usam a rede interna e `scsi_v1_egress`.
 
-## Servicos esperados
+## Servicos
 
 | Servico | Funcao | Exposicao |
 |---|---|---|
@@ -47,15 +49,14 @@ Somente Traefik publica portas. Django participa de `traefik_public` e `scsi_v1_
 
 ## Persistencia e secrets
 
-Volumes devem preservar PostgreSQL, media protegida e certificados ACME. Credenciais de banco, `SECRET_KEY`, token Cloudflare e chaves externas devem ser secrets; arquivos de stack nao devem conter valores sensiveis.
+Volumes locais preservam PostgreSQL, Redis, RabbitMQ, media protegida, a agenda do Celery Beat e os certificados ACME. Cada réplica web coleta os estáticos no seu próprio filesystem. Django e o worker compartilham `media_data` no mesmo no. Qualquer expansao para multiplos nos precisa manter os servicos com volumes locais junto aos respectivos dados ou adotar armazenamento compartilhado.
+
+A stack monta as credenciais como Docker Secrets. O Traefik recebe o token Cloudflare. Django e o worker recebem a chave da OpenAI para o chat e os resumos, respectivamente.
 
 ## Atualizacao segura
 
-- Fixar imagens por tag imutavel do GHCR.
-- Configurar healthcheck, `restart_policy`, limites e reservas.
-- Executar migrations uma unica vez sob advisory lock.
-- Executar `collectstatic --clear --noinput` apenas no fluxo do app.
-- Atualizar servicos com `start-first` quando suportado e rollback automatico em falha.
-- Verificar `/health/`, replicas, logs e filas depois do deploy.
+O app e os servicos Celery usam a mesma tag versionada do GHCR. A stack define `restart_policy`, limites e reservas para cada servico. Django usa `start-first` com rollback automatico em falha. O Traefik roda em uma unica replica no manager, com verificacao de liveness em loopback e armazenamento ACME persistente. O provedor Swarm do Traefik usa o socket Docker do manager, que concede acesso privilegiado a API do daemon.
+
+O contêiner web aguarda o PostgreSQL e aplica migrations sob advisory lock. O worker e o Beat aguardam também RabbitMQ e Redis. Os [healthchecks dos serviços](../operations/healthchecks.md) verificam liveness independentemente da espera de inicialização.
 
 Consulte [Deploy de producao](../deployment/production.md) para o runbook.

@@ -5,7 +5,7 @@
 `GET /health/` retorna JSON com status `ok`. A rota e publica, dispensada de redirect HTTPS interno e nao consulta banco, Redis, RabbitMQ, storage ou OpenAI.
 
 ```bash
-curl -i http://127.0.0.1:8000/health/
+curl -i -H 'Host: localhost' http://127.0.0.1:8000/health/
 ```
 
 Resposta esperada:
@@ -16,16 +16,15 @@ Resposta esperada:
 
 Esse endpoint e um **liveness check** do processo Django, nao um readiness check completo.
 
-## Verificacoes por componente
+## Sondagens dos contêineres
 
-| Componente | Verificacao |
+| Serviço | Sondagem |
 |---|---|
-| Django | `/health/`, logs e replica ativa |
-| PostgreSQL | Conexao autenticada e query simples |
-| RabbitMQ | Conexao do worker e tamanho das filas |
-| Redis | Ping e leitura/escrita controlada |
-| Celery | `celery -A core inspect ping` e filas ativas |
-| Media | Escrita/leitura em volume de teste sem exposicao publica |
-| Traefik | Router, certificado e resposta HTTPS |
+| Django | HTTP 200 em `GET /health/` no loopback |
+| PostgreSQL | `pg_isready` pela porta TCP local |
+| RabbitMQ | `rabbitmq-diagnostics -q check_port_connectivity` |
+| Redis | `redis-cli ping` com resposta `PONG` |
+| Celery Worker e Celery Beat | Processo Celery em execução como PID 1 na função esperada |
+| Traefik | `traefik healthcheck` no loopback |
 
-Dependencias nao devem ser adicionadas indiscriminadamente ao liveness, pois uma falha externa causaria reinicios em cascata. Use checks separados para readiness e monitoramento.
+No Swarm, a espera de inicialização testa as conexões autenticadas antes de iniciar o processo. As sondagens de liveness usam apenas o próprio serviço. Para verificar prontidão operacional, confira as réplicas, o consumo das filas e a resposta HTTPS conforme o [guia de produção](../deployment/production.md).

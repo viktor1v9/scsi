@@ -70,3 +70,8 @@ def summarize_policy_task(brokerage_id, policy_id, user_id):
 @shared_task(queue='ai')
 def summarize_claim_task(brokerage_id, claim_id, user_id):
     return summarize_entity('claim', brokerage_id, claim_id, user_id)
+
+
+@shared_task(queue='ai')
+def summarize_deal_task(brokerage_id, deal_id, user_id):
+    return summarize_entity('deal', brokerage_id, deal_id, user_id)

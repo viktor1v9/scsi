@@ -24,7 +24,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             context.update(self._empty_context())
             return context
 
-        client_qs = Client.objects.for_brokerage(brokerage)
+        active_clients = Client.objects.for_brokerage(brokerage).filter(status=Client.Status.ACTIVE)
         proposal_qs = Proposal.objects.for_brokerage(brokerage)
         policy_qs = Policy.objects.for_brokerage(brokerage)
         claim_qs = Claim.objects.for_brokerage(brokerage)
@@ -49,7 +49,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context.update(
             {
                 'metric_cards': [
-                    {'label': 'Clientes', 'value': client_qs.count(), 'icon': 'feather-users', 'color': 'bg-primary'},
+                    {'label': 'Clientes ativos', 'value': active_clients.count(), 'icon': 'feather-users', 'color': 'bg-primary'},
                     {'label': 'Propostas abertas', 'value': open_proposals.count(), 'icon': 'feather-at-sign', 'color': 'bg-info'},
                     {'label': 'Apolices ativas', 'value': active_policies.count(), 'icon': 'feather-briefcase', 'color': 'bg-success'},
                     {'label': 'Sinistros em aberto', 'value': open_claims.count(), 'icon': 'feather-alert-circle', 'color': 'bg-warning'},

@@ -1956,7 +1956,7 @@ ghcr.io/pycodebr/scsi_v1
 
 ### 34.3 Regras de Deploy
 
-- `django_app` deve estar nas redes `traefik_public` e `scsi_v1_internal`.
+- `django_app` deve estar nas redes `traefik_public` e `scsi_v1_internal` e usar `scsi_v1_egress` para o chat com a OpenAI.
 - `postgresql` deve estar apenas em `scsi_v1_internal`.
 - `redis` deve estar apenas em `scsi_v1_internal`.
 - `rabbitmq` deve estar apenas em `scsi_v1_internal`.
@@ -2025,13 +2025,14 @@ flowchart LR
     TP --> APP[django_app]
 
     APP --> INT[scsi_v1_internal]
+    APP --> EGRESS[scsi_v1_egress]
     INT --> DB[(postgresql)]
     INT --> REDIS[(redis)]
     INT --> RABBIT[(rabbitmq)]
     INT --> CW[celery_worker]
     INT --> CB[celery_beat]
 
-    CW --> EGRESS[scsi_v1_egress]
+    CW --> EGRESS
     CB --> EGRESS
     EGRESS --> OpenAI[OpenAI API]
 
@@ -2046,7 +2047,7 @@ flowchart LR
 | `redis_data` | Dados persistentes do Redis, se habilitado. |
 | `rabbitmq_data` | Dados do RabbitMQ. |
 | `media_data` | Arquivos protegidos. |
-| `static_data` | Arquivos estáticos coletados. |
+| `static_data` | Arquivos estáticos no Compose local. No Swarm, cada réplica web coleta os estáticos no próprio filesystem. |
 | `traefik_letsencrypt` | Certificados emitidos pelo Traefik. |
 
 ### 35.4 Secrets
@@ -2106,9 +2107,9 @@ Regra crítica:
 
 ```yaml
 command:
-  - '--providers.docker=true'
-  - '--providers.docker.swarmMode=true'
-  - '--providers.docker.exposedbydefault=false'
+  - '--providers.swarm=true'
+  - '--providers.swarm.exposedbydefault=false'
+  - '--providers.swarm.network=traefik_public'
   - '--entrypoints.web.address=:80'
   - '--entrypoints.websecure.address=:443'
   - '--entrypoints.web.http.redirections.entrypoint.to=websecure'
@@ -2119,12 +2120,12 @@ command:
   - '--certificatesresolvers.letsencrypt.acme.dnschallenge.provider=cloudflare'
 ```
 
-### 36.4 Labels do App
+### 36.4 Labels do App em `deploy.labels`
 
 ```yaml
 labels:
   - 'traefik.enable=true'
-  - 'traefik.http.routers.scsi.rule=Host(`scsi.digital`) || HostRegexp(`{subdomain:[a-z0-9-]+}.scsi.digital`)'
+  - 'traefik.http.routers.scsi.rule=Host(`scsi.digital`) || HostRegexp(`^[a-z0-9-]+\.scsi\.digital$$`)'
   - 'traefik.http.routers.scsi.entrypoints=websecure'
   - 'traefik.http.routers.scsi.tls=true'
   - 'traefik.http.routers.scsi.tls.certresolver=letsencrypt'
@@ -2254,7 +2255,7 @@ Responsabilidades obrigatórias:
 - Fazer build da imagem.
 - Fazer push para GHCR.
 - Executar `docker stack deploy --with-registry-auth`.
-- Forçar rollout de `django_app`, `celery_worker` e `celery_beat`.
+- Garantir o rollout de `django_app`, `celery_worker` e `celery_beat`, forçando a atualização nos serviços cujas tarefas não foram substituídas pelo Swarm.
 - Aceitar `--skip-build` para redeploy sem rebuild.
 
 ### 38.2 Parser Seguro de `.env`
@@ -2392,14 +2393,7 @@ docker network create \
   traefik_public
 ```
 
-Criar rede interna sem acesso externo:
-
-```bash
-docker network create \
-  --driver=overlay \
-  --internal \
-  scsi_v1_internal
-```
+A rede interna `scsi_v1_internal` é criada automaticamente ao implantar a stack `scsi_v1`, com `internal: true`.
 
 Criar rede de egress com acesso à internet:
 
@@ -2423,7 +2417,7 @@ Para emitir wildcard TLS, criar token na Cloudflare com permissão mínima:
 1. Acessar Cloudflare.
 2. Abrir a zona `scsi.digital`.
 3. Criar API Token customizado.
-4. Conceder permissão `Zone > DNS > Edit` para a zona `scsi.digital`.
+4. Conceder as permissões `Zone > Zone > Read` e `Zone > DNS > Edit` para a zona `scsi.digital`.
 5. Copiar o token uma única vez.
 6. Armazenar como Docker Secret.
 
@@ -2462,6 +2456,8 @@ cd scsi_v1
 ```
 
 ### 39.11 Configurar `.env` de Produção
+
+O deploy manual com `docker stack deploy` usa as variáveis exportadas no shell e as configurações de `docker-stack.yml`. O arquivo `.env` abaixo destina-se ao fluxo automatizado descrito na seção 38.
 
 Criar `.env` na raiz da VPS/projeto, sem versionar:
 
@@ -2506,14 +2502,16 @@ grep '^CSRF_TRUSTED_ORIGINS=https://scsi.digital,https://*.scsi.digital$' .env
 ### 39.13 Build e Push Manual da Imagem
 
 ```bash
-docker build -t ghcr.io/pycodebr/scsi_v1:latest .
-docker push ghcr.io/pycodebr/scsi_v1:latest
+export SCSI_IMAGE_TAG="$(git rev-parse --short=12 HEAD)"
+docker build -t "ghcr.io/pycodebr/scsi_v1:$SCSI_IMAGE_TAG" .
+docker push "ghcr.io/pycodebr/scsi_v1:$SCSI_IMAGE_TAG"
 ```
 
 ### 39.14 Deploy do Stack
 
 ```bash
-docker stack deploy --with-registry-auth -c docker-stack.yml scsi_v1
+docker stack config -c docker-stack.yml
+docker stack deploy --detach=false --with-registry-auth -c docker-stack.yml scsi_v1
 ```
 
 ### 39.15 Verificar Serviços
@@ -2840,41 +2838,41 @@ Objetivo: padronizar ambiente local.
 
 Objetivo: preparar produção.
 
-- [ ] Criar `docker-stack.yml`.
-- [ ] Configurar serviço `traefik`.
-- [ ] Configurar TLS wildcard DNS-01 via Cloudflare.
-- [ ] Configurar rede `traefik_public`.
-- [ ] Configurar rede `scsi_v1_internal` com `internal: true`.
-- [ ] Configurar rede `scsi_v1_egress`.
-- [ ] Garantir que `celery_worker` não usa `traefik_public`.
-- [ ] Garantir que `celery_beat` não usa `traefik_public`.
+- [X] Criar `docker-stack.yml`.
+- [X] Configurar serviço `traefik`.
+- [X] Configurar TLS wildcard DNS-01 via Cloudflare.
+- [X] Configurar rede `traefik_public`.
+- [X] Configurar rede `scsi_v1_internal` com `internal: true`.
+- [X] Configurar rede `scsi_v1_egress`.
+- [X] Garantir que `celery_worker` não usa `traefik_public`.
+- [X] Garantir que `celery_beat` não usa `traefik_public`.
 
 ### Sprint 21 — Entrypoints, Healthchecks e Deploy Scripts
 
 Objetivo: tornar produção resiliente.
 
-- [ ] Criar `docker/entrypoint.sh`.
-- [ ] Criar `docker/wait_for_db.py`.
-- [ ] Implementar migrations com advisory lock.
-- [ ] Rodar `collectstatic --clear` apenas no app.
-- [ ] Configurar healthcheck do app em `/health/`.
-- [ ] Configurar healthcheck do PostgreSQL com `pg_isready`.
-- [ ] Configurar healthcheck do Redis com `redis-cli ping`.
-- [ ] Configurar healthcheck do RabbitMQ.
-- [ ] Criar `scripts/deploy.sh`.
-- [ ] Criar `scripts/backup.sh`.
+- [X] Criar `docker/entrypoint.sh`.
+- [X] Criar `docker/wait_for_db.py`.
+- [X] Implementar migrations com advisory lock.
+- [X] Rodar `collectstatic --clear` apenas no app.
+- [X] Configurar healthcheck do app em `/health/`.
+- [X] Configurar healthcheck do PostgreSQL com `pg_isready`.
+- [X] Configurar healthcheck do Redis com `redis-cli ping`.
+- [X] Configurar healthcheck do RabbitMQ.
+- [X] Criar `scripts/deploy.sh`.
+- [X] Criar `scripts/backup.sh`.
 
 ### Sprint 22 — Dados Fake e Aceite Final
 
 Objetivo: validar produto demonstrável.
 
-- [ ] Criar comando para gerar dados fake por tenant.
-- [ ] Criar corretora demo.
-- [ ] Criar clientes fake.
-- [ ] Criar propostas em múltiplos status.
-- [ ] Criar apólices ativas e a vencer.
-- [ ] Criar sinistros em múltiplos status.
-- [ ] Criar comissões e repasses fake.
+- [X] Criar comando para gerar dados fake por tenant.
+- [X] Criar corretora demo.
+- [X] Criar clientes fake.
+- [X] Criar propostas em múltiplos status.
+- [X] Criar apólices ativas e a vencer.
+- [X] Criar sinistros em múltiplos status.
+- [X] Criar comissões e repasses fake.
 - [ ] Validar dashboard com dados fake.
 - [ ] Validar isolamento de tenant manualmente.
 - [ ] Validar geração de relatório PDF e CSV.

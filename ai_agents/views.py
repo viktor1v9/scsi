@@ -14,6 +14,7 @@ from ai_agents.models import AIAgentMessage, AIAgentSession
 from ai_agents.tasks import (
     summarize_claim_task,
     summarize_client_task,
+    summarize_deal_task,
     summarize_policy_task,
     summarize_proposal_task,
 )
@@ -24,6 +25,7 @@ TASKS = {
     'proposal': summarize_proposal_task,
     'policy': summarize_policy_task,
     'claim': summarize_claim_task,
+    'deal': summarize_deal_task,
 }
 
 
@@ -83,7 +85,7 @@ class ChatView(LoginRequiredMixin, TemplateView):
         current_session = kwargs['current_session']
         context['sessions'] = self._sessions()
         context['current_session'] = current_session
-        context['messages'] = current_session.messages.all()
+        context['conversation_messages'] = current_session.messages.for_brokerage(self.request.current_brokerage)
         context['form'] = kwargs.get('form') or ChatMessageForm()
         context['rename_form'] = AIAgentSessionForm(instance=current_session)
         context['stream_message_id'] = self.request.GET.get('stream')
@@ -108,7 +110,7 @@ class ChatView(LoginRequiredMixin, TemplateView):
         )
 
     def _build_history(self, session):
-        rows = session.messages.order_by('-created_at')[:8]
+        rows = session.messages.for_brokerage(self.request.current_brokerage).order_by('-created_at')[:8]
         return '\n'.join(f'{message.get_role_display()}: {message.content_markdown[:500]}' for message in reversed(rows))
 
 

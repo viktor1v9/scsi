@@ -1,0 +1,284 @@
+version: '3.8'
+
+x-restart-policy: &restart-policy
+  condition: on-failure
+  delay: 5s
+  max_attempts: 3
+  window: 120s
+
+x-app-environment: &app-environment
+  DJANGO_ENV: production
+  DEBUG: 'False'
+  SECRET_KEY_FILE: /run/secrets/DJANGO_SECRET_KEY
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS:-scsi.digital,.scsi.digital,localhost,127.0.0.1}
+  CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-https://scsi.digital,https://*.scsi.digital}
+  TIME_ZONE: ${TIME_ZONE:-America/Sao_Paulo}
+  OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.5-mini}
+  DATABASE_URL: postgres://scsi@postgresql:5432/scsi
+  POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_USER: scsi
+  RABBITMQ_PASSWORD_FILE: /run/secrets/RABBITMQ_PASSWORD
+  REDIS_URL: redis://redis:6379/0
+  CELERY_RESULT_BACKEND: redis://redis:6379/1
+  MEDIA_ROOT: /app/media
+
+x-app-image: &app-image ghcr.io/pycodebr/scsi_v1:${SCSI_IMAGE_TAG:?defina SCSI_IMAGE_TAG com a tag publicada no GHCR}
+
+services:
+  traefik:
+    image: traefik:v3.8.1
+    command:
+      - --providers.swarm=true
+      - --providers.swarm.endpoint=unix:///var/run/docker.sock
+      - --providers.swarm.exposedbydefault=false
+      - --providers.swarm.network=traefik_public
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      # https://www.cloudflare.com/ips/
+      - --entrypoints.websecure.forwardedheaders.trustedips=173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32
+      - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:-admin@scsi.digital}
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.dnschallenge=true
+      - --certificatesresolvers.letsencrypt.acme.dnschallenge.provider=cloudflare
+      - --entrypoints.traefik.address=127.0.0.1:8080
+      - --ping=true
+    environment:
+      CF_DNS_API_TOKEN_FILE: /run/secrets/CLOUDFLARE_DNS_API_TOKEN
+    secrets:
+      - CLOUDFLARE_DNS_API_TOKEN
+    ports:
+      - target: 80
+        published: 80
+        mode: host
+      - target: 443
+        published: 443
+        mode: host
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - traefik_letsencrypt:/letsencrypt
+    networks:
+      - traefik_public
+    healthcheck:
+      test: [CMD, traefik, healthcheck, --ping=true, --entrypoints.traefik.address=127.0.0.1:8080]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy: *restart-policy
+      resources:
+        limits: {cpus: '0.50', memory: 256M}
+        reservations: {cpus: '0.10', memory: 64M}
+
+  django_app:
+    image: *app-image
+    command: [web, gunicorn, core.wsgi:application, --bind, '0.0.0.0:8000', --workers, '2']
+    environment:
+      <<: *app-environment
+      STATIC_ROOT: /app/staticfiles
+      EMAIL_BACKEND: django.core.mail.backends.dummy.EmailBackend
+      OPENAI_API_KEY_FILE: /run/secrets/OPENAI_API_KEY
+    secrets: &ai-app-secrets
+      - DJANGO_SECRET_KEY
+      - POSTGRES_PASSWORD
+      - RABBITMQ_PASSWORD
+      - OPENAI_API_KEY
+    volumes:
+      - media_data:/app/media
+    networks:
+      - traefik_public
+      - internal
+      # O chat atual chama a OpenAI a partir da requisição Django.
+      - egress
+    healthcheck:
+      test: [CMD, python, -m, docker.healthcheck, web]
+      interval: 15s
+      timeout: 5s
+      start_period: 300s
+      retries: 3
+    deploy:
+      replicas: 1
+      restart_policy: *restart-policy
+      update_config:
+        order: start-first
+        failure_action: rollback
+        monitor: 60s
+      rollback_config:
+        order: start-first
+      resources:
+        limits: {cpus: '1.00', memory: 768M}
+        reservations: {cpus: '0.25', memory: 256M}
+      labels:
+        traefik.enable: 'true'
+        traefik.swarm.network: traefik_public
+        traefik.http.routers.scsi.rule: 'Host(`scsi.digital`) || HostRegexp(`^[a-z0-9-]+\.scsi\.digital$$`)'
+        traefik.http.routers.scsi.entrypoints: websecure
+        traefik.http.routers.scsi.service: scsi
+        traefik.http.routers.scsi.tls: 'true'
+        traefik.http.routers.scsi.tls.certresolver: letsencrypt
+        traefik.http.routers.scsi.tls.domains[0].main: scsi.digital
+        traefik.http.routers.scsi.tls.domains[0].sans: '*.scsi.digital'
+        traefik.http.services.scsi.loadbalancer.server.port: '8000'
+
+  postgresql:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: scsi
+      POSTGRES_USER: scsi
+      POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD
+    secrets:
+      - POSTGRES_PASSWORD
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    deploy:
+      restart_policy: *restart-policy
+      resources:
+        limits: {cpus: '1.00', memory: 1G}
+        reservations: {cpus: '0.25', memory: 256M}
+
+  redis:
+    image: redis:7
+    command: [redis-server, --appendonly, 'yes']
+    volumes:
+      - redis_data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: [CMD-SHELL, 'test "$$(redis-cli ping)" = PONG']
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    deploy:
+      restart_policy: *restart-policy
+      resources:
+        limits: {cpus: '0.50', memory: 256M}
+        reservations: {cpus: '0.10', memory: 64M}
+
+  rabbitmq:
+    image: rabbitmq:4.4.1
+    hostname: rabbitmq
+    # O entrypoint oficial aceita RABBITMQ_DEFAULT_PASS, mas não a variante _FILE.
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - |
+        RABBITMQ_DEFAULT_PASS="$$(cat /run/secrets/RABBITMQ_PASSWORD)"
+        test -n "$$RABBITMQ_DEFAULT_PASS"
+        export RABBITMQ_DEFAULT_PASS
+        exec docker-entrypoint.sh rabbitmq-server
+    environment:
+      RABBITMQ_DEFAULT_USER: scsi
+    secrets:
+      - RABBITMQ_PASSWORD
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - internal
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, check_port_connectivity]
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      retries: 3
+    deploy:
+      restart_policy: *restart-policy
+      resources:
+        limits: {cpus: '0.75', memory: 768M}
+        reservations: {cpus: '0.25', memory: 256M}
+
+  celery_worker:
+    image: *app-image
+    command: [worker, celery, -A, core, worker, --loglevel=INFO, '--queues=default,ai,reports', --concurrency=2]
+    environment:
+      <<: *app-environment
+      OPENAI_API_KEY_FILE: /run/secrets/OPENAI_API_KEY
+    secrets: *ai-app-secrets
+    volumes:
+      - media_data:/app/media
+    networks:
+      - internal
+      - egress
+    stop_grace_period: 2m
+    healthcheck:
+      test: [CMD, python, -m, docker.healthcheck, worker]
+      interval: 30s
+      timeout: 5s
+      start_period: 150s
+      retries: 3
+    deploy:
+      restart_policy: *restart-policy
+      resources:
+        limits: {cpus: '1.50', memory: 1536M}
+        reservations: {cpus: '0.25', memory: 512M}
+
+  celery_beat:
+    image: *app-image
+    command: [beat, celery, -A, core, beat, --loglevel=INFO, --schedule=/var/lib/celery/celerybeat-schedule]
+    environment: *app-environment
+    secrets:
+      - DJANGO_SECRET_KEY
+      - POSTGRES_PASSWORD
+      - RABBITMQ_PASSWORD
+    volumes:
+      - celerybeat_data:/var/lib/celery
+    networks:
+      - internal
+      - egress
+    healthcheck:
+      test: [CMD, python, -m, docker.healthcheck, beat]
+      interval: 30s
+      timeout: 5s
+      start_period: 150s
+      retries: 3
+    deploy:
+      replicas: 1
+      restart_policy: *restart-policy
+      resources:
+        limits: {cpus: '0.50', memory: 384M}
+        reservations: {cpus: '0.10', memory: 128M}
+
+networks:
+  traefik_public:
+    external: true
+  # O deploy da stack scsi_v1 cria a rede scsi_v1_internal.
+  internal:
+    driver: overlay
+    internal: true
+  egress:
+    external: true
+    name: scsi_v1_egress
+
+volumes:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:
+  media_data:
+  celerybeat_data:
+  traefik_letsencrypt:
+
+secrets:
+  CLOUDFLARE_DNS_API_TOKEN:
+    external: true
+  DJANGO_SECRET_KEY:
+    external: true
+  POSTGRES_PASSWORD:
+    external: true
+  RABBITMQ_PASSWORD:
+    external: true
+  OPENAI_API_KEY:
+    external: true

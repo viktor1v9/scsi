@@ -1,6 +1,6 @@
 # Backup e restore
 
-O script `scripts/backup.sh` ainda sera implementado. Este documento define seu contrato e o procedimento de recuperacao a ser validado na Sprint 21.
+O script `scripts/backup.sh` executa o backup no manager da VPS. Ele lê o banco e o volume de media dos contêineres ativos da stack.
 
 ## Escopo do backup
 
@@ -21,22 +21,24 @@ flowchart LR
     R --> ROT[Retencao/rotacao]
 ```
 
-## Execucao planejada
+## Execução
 
 ```bash
-./scripts/backup.sh
+bash scripts/backup.sh --dest /var/backups/scsi --retention-days 7
 ```
 
-O script deve falhar com codigo diferente de zero se dump, compactacao, checksum ou copia falhar. Agende via cron/systemd somente depois de uma execucao manual bem-sucedida. A politica final de retencao depende da capacidade da VPS; documente-a junto ao ambiente.
+Os valores padrão são `/var/backups/scsi` e sete dias. Use `BACKUP_DIR` e `BACKUP_RETENTION_DAYS` para configurá-los via ambiente. `STACK_NAME` tem padrão `scsi_v1`.
+
+O arquivo `scsi-backup-*.tar.gz` contém `database.dump`, `media.tar`, `manifest.txt` e `SHA256SUMS`. O script publica o pacote completo com permissões restritas e só depois remove os backups vencidos. O dump do PostgreSQL é transacional. Para um ponto de recuperação alinhado entre as tabelas e os anexos, pause as escritas durante a captura.
 
 ## Procedimento de restore
 
 1. Declare incidente e interrompa escritas: coloque a aplicacao em manutencao e pause workers.
-2. Selecione um ponto de restauracao e valide manifesto, checksum, tamanho e legibilidade do dump.
+2. Extraia um pacote em um diretório temporário. Execute `sha256sum --strict --check SHA256SUMS` nesse diretório e confira o manifesto e a legibilidade do dump com `pg_restore --list database.dump`.
 3. Preserve uma copia do banco e da media atuais para analise.
 4. Crie banco vazio com owner e extensoes esperadas.
 5. Restaure com `pg_restore` quando o dump for custom, ou `psql` quando for SQL.
-6. Extraia a media para um diretorio temporario e valide ownership/permissoes.
+6. Extraia `media.tar` em um diretório temporário e valide as permissões e o proprietário da pasta `media/`.
 7. Troque a media de forma atomica ou sincronize-a para o volume definitivo.
 8. Execute `python manage.py migrate --plan` e aplique apenas migrations compativeis com a versao restaurada.
 9. Inicie Django, valide `/health/`, login, contagens, anexos e relatorios.

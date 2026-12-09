@@ -1,4 +1,5 @@
 from pathlib import Path
+from urllib.parse import quote
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
@@ -16,12 +17,19 @@ if env_file.exists():
     environ.Env.read_env(env_file)
 
 
+def read_secret(name, default=''):
+    secret_file = env(f'{name}_FILE', default='')
+    if secret_file:
+        return Path(secret_file).read_text(encoding='utf-8').rstrip('\n')
+    return env(name, default=default)
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 DJANGO_ENV = env('DJANGO_ENV', default='development')
 
-SECRET_KEY = env('SECRET_KEY', default='').strip()
+SECRET_KEY = read_secret('SECRET_KEY').strip()
 if not SECRET_KEY and DJANGO_ENV == 'production':
     raise ImproperlyConfigured('SECRET_KEY must be configured in production.')
 if not SECRET_KEY:
@@ -74,6 +82,9 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+if DJANGO_ENV == 'production':
+    MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
+
 ROOT_URLCONF = 'core.urls'
 
 TEMPLATES = [
@@ -99,7 +110,12 @@ WSGI_APPLICATION = 'core.wsgi.application'
 
 database_url = env('DATABASE_URL', default='').strip()
 if database_url:
-    DATABASES = {'default': env.db('DATABASE_URL')}
+    database = env.db('DATABASE_URL')
+    if database['ENGINE'] == 'django.db.backends.postgresql':
+        postgres_password = read_secret('POSTGRES_PASSWORD', default=None)
+        if postgres_password is not None:
+            database['PASSWORD'] = postgres_password
+    DATABASES = {'default': database}
 else:
     DATABASES = {
         'default': {
@@ -146,12 +162,15 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = env('STATIC_ROOT', default=str(BASE_DIR / 'staticfiles'))
 STATICFILES_DIRS = [BASE_DIR / 'design_system']
+WHITENOISE_USE_FINDERS = env.bool('WHITENOISE_USE_FINDERS', default=False)
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = env('MEDIA_ROOT', default=str(BASE_DIR / 'media'))
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_REDIRECT_EXEMPT = [r'^health/$']
+SESSION_COOKIE_SECURE = DJANGO_ENV == 'production'
+CSRF_COOKIE_SECURE = DJANGO_ENV == 'production'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -167,11 +186,11 @@ EMAIL_BACKEND = env(
 EMAIL_HOST = env('EMAIL_HOST', default='localhost')
 EMAIL_PORT = env.int('EMAIL_PORT', default=1025)
 EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
-EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
+EMAIL_HOST_PASSWORD = read_secret('EMAIL_HOST_PASSWORD')
 EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=False)
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='no-reply@scsi.digital')
 
-OPENAI_API_KEY = env('OPENAI_API_KEY', default='').strip()
+OPENAI_API_KEY = read_secret('OPENAI_API_KEY').strip()
 OPENAI_MODEL = env('OPENAI_MODEL', default='gpt-5.5-mini')
 
 REDIS_URL = env('REDIS_URL', default='redis://localhost:6379/0')
@@ -185,7 +204,17 @@ CACHES = {
     }
 }
 
-CELERY_BROKER_URL = env('CELERY_BROKER_URL', default='amqp://guest:guest@localhost:5672//')
+CELERY_BROKER_URL = env('CELERY_BROKER_URL', default=None)
+if CELERY_BROKER_URL is None:
+    rabbitmq_host = env('RABBITMQ_HOST', default='')
+    if rabbitmq_host:
+        rabbitmq_user = quote(env('RABBITMQ_USER'), safe='')
+        rabbitmq_password = read_secret('RABBITMQ_PASSWORD')
+        if not rabbitmq_password:
+            raise ImproperlyConfigured('RABBITMQ_PASSWORD must be configured with RABBITMQ_HOST.')
+        CELERY_BROKER_URL = f'amqp://{rabbitmq_user}:{quote(rabbitmq_password, safe="")}@{rabbitmq_host}:5672//'
+    else:
+        CELERY_BROKER_URL = 'amqp://guest:guest@localhost:5672//'
 CELERY_RESULT_BACKEND = env('CELERY_RESULT_BACKEND', default='redis://localhost:6379/1')
 CELERY_TASK_ALWAYS_EAGER = env.bool('CELERY_TASK_ALWAYS_EAGER', default=DEBUG)
 CELERY_TASK_EAGER_PROPAGATES = env.bool('CELERY_TASK_EAGER_PROPAGATES', default=DEBUG)
